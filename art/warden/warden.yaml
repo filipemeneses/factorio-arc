@@ -1,0 +1,82 @@
+# Warden: the heavy four-legged walker of factorio-arc (the Bastion role in the design doc), built
+# from the domed-walker brief and two photos of the printed reference model. This spec is the torso
+# only. A wide, faceted armour shell (meshes/*.obj from make_hull.py) is carried low over a dark
+# mechanical belly: a top that falls gently from the middle, a bevel, an upright belt at its widest,
+# then a long taper in to the belly. A big round disc with a raised boss sits in a well a little
+# ahead of the middle. A raised spine runs from it to the back, where its squared end stands up, and
+# a stepped chevron brow runs from it over the front edge, pointing down over a box-like face with a
+# small sensor slot (one cool light, one dark lens) and a short emitter. Deep dark grooves part the
+# side lobes from all of it. Two small vent windows sit in the front of the belt, a grille in the
+# back. No weapons, antennas or head: the gun fires from the emitter.
+#
+# Family colour rule: the side lobes (shell.obj) take the player colour through the tint mask. The
+# spine, brow and disc stay dark bronze-gunmetal and the face plain steel; the belly and the grooves
+# are near-black.
+# The legs, with black ball knees, are separate sprites (art/warden/make_legs.py).
+#
+# W, the shell's width, is 2.4 m. The shell is 0.52 W tall, and the model's z = 0 is the bottom of
+# the belly, which the game draws at the torso's height (0.3 W above the ground). The four hips sit
+# at the belly's corners, as the mod's leg mounts.
+#
+# Rendered as a 64-direction vehicle. In factorio-arc the sheets become the torso of a spider-vehicle;
+# this preview mod is a car only to check the look.
+#
+#   python make_hull.py                                # after changing the shell's shape
+#   python tools/kit.py look   THIS.yaml --blockout    # grey model, 8 directions
+#   python tools/kit.py all    THIS.yaml --mod MOD
+name: arc-warden
+title: Warden
+kind: vehicle
+tiles: [3, 3]
+directions: 64
+loop: 1
+palette: {paint: "steel#48433b", light: cream, accent: red, frame: "steel#23201d", metal: steel}
+prototype: {copy: car/tank}    # preview only; the real bot is a spider-vehicle
+# satin bronze-gunmetal, not rusty iron: few chips, little rust, light dust (the legs carry the sand)
+render: {samples: 64, weathering: {chips: 0.3, rust_tones: 0.1, streaks: 0.2, stains: 0.15, dust: 0.3}}
+
+parts:
+  # belly: a dark recessed underside with a hip housing at each corner and hydraulic rods out to them
+  - {id: belly, type: frustum, at: [0, 0], top: [1.56, 1.4], bottom: [1.24, 1.1], height: 0.29, paint: "@frame"}
+  - {id: hip-rf, type: cylinder, at: [0.72, 0.6], z: 0.02, radius: 0.13, height: 0.24, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-lf, type: cylinder, at: [-0.72, 0.6], z: 0.02, radius: 0.13, height: 0.24, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-rb, type: cylinder, at: [0.72, -0.6], z: 0.02, radius: 0.13, height: 0.24, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-lb, type: cylinder, at: [-0.72, -0.6], z: 0.02, radius: 0.13, height: 0.24, paint: "@metal", rims: true, bolts: 6}
+  - {id: rod-rf, type: beam, from: [0.3, 0.35, 0.06], to: [0.66, 0.56, 0.12], size: 0.035, paint: bare_steel}
+  - {id: rod-lf, type: beam, from: [-0.3, 0.35, 0.06], to: [-0.66, 0.56, 0.12], size: 0.035, paint: bare_steel}
+  - {id: rod-rb, type: beam, from: [0.3, -0.35, 0.06], to: [0.66, -0.56, 0.12], size: 0.035, paint: bare_steel}
+  - {id: rod-lb, type: beam, from: [-0.3, -0.35, 0.06], to: [-0.66, -0.56, 0.12], size: 0.035, paint: bare_steel}
+
+  # the shell (make_hull.py): the lobes in the player colour, the groove floors near-black, and the
+  # spine with its brow. The kit re-centres a mesh on its box: these numbers, printed by
+  # make_hull.py and written here by it, put each one back where it was built.
+  - {id: shell, type: mesh, file: meshes/shell.obj, at: [0.000, -0.001], z: 0.270, fit: height, size: 1.232,
+     paint: mask, smooth: 35}
+  - {id: grooves, type: mesh, file: meshes/grooves.obj, at: [0.000, -0.011], z: 0.295, fit: height, size: 1.193,
+     paint: "@frame", smooth: 35}
+  - {id: spine, type: mesh, file: meshes/spine.obj, at: [0.000, 0.163], z: 1.050, fit: height, size: 0.600,
+     paint: "@paint", smooth: 40}
+
+  # the disc in its well, a little ahead of the middle, and the raised boss on it
+  - {id: disc, type: cylinder, at: [0, 0.10], z: 1.37, radius: 0.44, height: 0.21, paint: "@paint", rims: true, bolts: 8}
+  - {id: boss, type: cylinder, on: disc.top, radius: 0.25, height: 0.14, paint: "@paint", rims: true}
+
+  # the face: a lighter steel box standing in the front recess, under the brow's V, with a dark
+  # sensor slot (one cool light, one dark lens) and the emitter below it. It reaches back to fill the
+  # recess where the shell tapers away behind it.
+  - {id: face, type: box, at: [0, 0.915], z: 0.4, size: [0.66, 0.43, 0.9], paint: "steel#77726a", corner: 0.03, bevel: 0.02}
+  - {id: visor, type: box, on: face.north, at: [0, 0.52], out: -0.03, size: [0.3, 0.04, 0.13], paint: "@frame"}
+  - {id: sensor, type: lamp, on: visor.north, at: [0.075, 0.02], color: blue, size: 0.09}
+  - {id: lens, type: cylinder, on: visor.north, at: [-0.075, 0.045], radius: 0.045, height: 0.05, axis: y, paint: rubber,
+     rims: true}
+  - {id: emitter, type: cylinder, on: face.north, at: [0, 0.18], radius: 0.06, height: 0.16, axis: y, paint: bare_steel,
+     rims: true}
+  - {id: barrel, type: cylinder, on: face.north, at: [0, 0.212], out: 0.16, radius: 0.028, height: 0.12, axis: y,
+     paint: "@frame"}
+
+  # small upright vent windows in the front of the belt, either side of the face
+  - {id: vent-r, type: louvre, on: shell.north, at: [-0.55, 0.895], out: -0.04, size: [0.13, 0.18], slats: 4, paint: "@frame"}
+  - {id: vent-l, type: louvre, on: shell.north, at: [0.55, 0.895], out: -0.04, size: [0.13, 0.18], slats: 4, paint: "@frame"}
+
+  # back: a dark grille in its recess in the belt
+  - {id: grille, type: louvre, on: shell.south, at: [0, 0.9], out: -0.04, size: [0.5, 0.17], slats: 4, paint: "@frame"}

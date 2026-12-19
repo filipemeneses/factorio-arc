@@ -1,0 +1,9 @@
+{
+  "name": "factorio-arc",
+  "version": "0.5.1",
+  "title": "Orbital Bot Foundry",
+  "author": "factorio-arc contributors",
+  "factorio_version": "2.1",
+  "description": "Build combat bots on a space platform, drop them onto the planet below and command them from orbit. Rogue bots of the same kinds land near players, hunt them and warn before every volley.",
+  "dependencies": ["base >= 2.1", "space-age >= 2.1"]
+}

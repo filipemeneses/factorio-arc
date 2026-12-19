@@ -1,0 +1,80 @@
+# Warden: the heavy six-legged walker of factorio-arc (the Bastion role in the design doc). An
+# original design, not a copy of any Arc Raiders machine. This spec is the torso only: a low, wide
+# armoured hull with a sloped glacis, a dark eye slit with three red lamps, and a long six-barrel
+# rotary gun under an armoured mantlet, fed from an ammo drum on the right. Six dark hip joints show
+# where the legs attach (the legs are separate sprites, art/warden/make_legs.py). Family colour
+# rule: the big armour plates take the player colour through the tint mask; the gun, mantlet,
+# drum, hips, stacks and eye slit stay dark steel, with red accents.
+#
+# Rendered as a 64-direction vehicle (tank peer). In factorio-arc the sheets become the torso of a
+# spider-vehicle; this preview mod is a car only to check the look. The model's z = 0 is the belly,
+# which the game draws at the torso's height above the ground.
+#
+#   python tools/kit.py look   THIS.yaml --blockout    # grey model, 8 directions
+#   python tools/kit.py all    THIS.yaml --mod MOD
+#   python tools/kit.py verify THIS.yaml --mod MOD
+name: arc-warden
+title: Warden
+kind: vehicle
+tiles: [3, 3]
+directions: 64
+palette: {paint: steel, light: cream, accent: red, frame: iron, metal: steel}
+prototype: {copy: car/tank}    # preview only; the real bot is a spider-vehicle
+render: {samples: 64}
+
+parts:
+  # belly: a tapered dark underside, and the six hips on it (the game's leg mounts, x1.2)
+  - {id: belly, type: frustum, at: [0, -0.05], top: [1.7, 1.8], bottom: [1.1, 1.2], height: 0.26, paint: "@frame"}
+  - {id: hip-rf, type: cylinder, at: [0.56, 0.83], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-rm, type: cylinder, at: [0.94, 0.11], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-rb, type: cylinder, at: [0.56, -0.64], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-lf, type: cylinder, at: [-0.56, 0.83], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-lm, type: cylinder, at: [-0.94, 0.11], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+  - {id: hip-lb, type: cylinder, at: [-0.56, -0.64], radius: 0.15, height: 0.2, paint: "@metal", rims: true, bolts: 6}
+
+  # hull: faceted armour (meshes/hull.obj, make_hull.py) in the player colour: upright walls,
+  # chamfered side plates and a long sloped glacis at the front
+  - {id: hull, type: mesh, file: meshes/hull.obj, at: [0, -0.05], z: 0.22, fit: box, size: [1.9, 2.0, 0.62],
+     paint: mask, smooth: 20}
+  - {id: cupola, type: cylinder, on: hull.top, at: [0, 0.06], radius: 0.3, height: 0.12, paint: "@metal", rims: true, bolts: 8}
+  - {id: hatch, type: box, on: cupola.top, at: [0, -0.06], size: [0.26, 0.3, 0.04], paint: "@frame", corner: 0.05}
+  - {id: antenna, type: cylinder, on: cupola.top, at: [0.22, -0.18], radius: 0.014, height: 0.36, paint: "@metal"}
+  - {id: skirt-l, type: box, on: hull.west, at: [0.05, 0.12], out: -0.01, size: [1.0, 0.03, 0.1], paint: "#b8291f"}
+  - {id: skirt-r, type: box, on: hull.east, at: [-0.05, 0.12], out: -0.01, size: [1.0, 0.03, 0.1], paint: "#b8291f"}
+
+  # eye slit with three red lamps, set into the glacis
+  - {id: brow, type: box, at: [0, 0.6], z: 0.64, size: [0.66, 0.16, 0.15], paint: rubber, corner: 0.04}
+  - {id: eye-l, type: lamp, on: brow.north, at: [-0.2, 0.05], color: red, size: 0.08}
+  - {id: eye-c, type: lamp, on: brow.north, at: [0, 0.04], color: red, size: 0.1}
+  - {id: eye-r, type: lamp, on: brow.north, at: [0.2, 0.05], color: red, size: 0.08}
+
+  # the rotary gun: a mantlet plate between armour cheeks, a banded housing and six barrels in a ring, a clamp near the
+  # muzzles; fed from a drum on the right
+  - {id: mantlet, type: box, at: [0, 1.02], z: 0.12, size: [0.8, 0.18, 0.46], paint: "@metal", corner: 0.08}
+  - {id: cheek-l, type: box, at: [-0.52, 0.96], z: 0.16, size: [0.24, 0.22, 0.38], paint: mask, corner: 0.06}
+  - {id: cheek-r, type: box, at: [0.52, 0.96], z: 0.16, size: [0.24, 0.22, 0.38], paint: mask, corner: 0.06}
+  - {id: stripe, type: box, on: mantlet.north, at: [0, 0.36], out: -0.005, size: [0.8, 0.06, 0.02], paint: "#b8291f"}
+  - {id: housing, type: cylinder, on: mantlet.north, at: [0, 0.04], out: -0.02, radius: 0.19, height: 0.36, axis: y,
+     paint: "@metal", rims: true, bands: 2, band_paint: bare_steel}
+  - {id: barrel-1, type: barrel, on: housing.north, at: [0.000, 0.249], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: barrel-2, type: barrel, on: housing.north, at: [-0.082, 0.202], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: barrel-3, type: barrel, on: housing.north, at: [-0.082, 0.106], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: barrel-4, type: barrel, on: housing.north, at: [-0.000, 0.059], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: barrel-5, type: barrel, on: housing.north, at: [0.082, 0.106], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: barrel-6, type: barrel, on: housing.north, at: [0.082, 0.202], length: 0.7, radius: 0.028, jacket: 0.036}
+  - {id: clamp, type: cylinder, on: housing.north, at: [0, 0.04], out: 0.42, radius: 0.15, height: 0.05, axis: y,
+     paint: bare_steel, rims: true}
+  - {id: drum, type: cylinder, at: [0.66, 0.62], z: 0.5, radius: 0.2, height: 0.26, axis: x, paint: "@metal", rims: true,
+     bolts: 6}
+  - {id: feed, type: ammo_belt, path: [[0.56, 0.74, 0.62], [0.36, 0.92, 0.5], [0.16, 1.08, 0.42]], slack: 0.06}
+
+  # rear: a dark power pack on the deck with a grille and two exhaust stacks, and a radiator grille
+  - {id: pack, type: box, on: hull.top, at: [0, -0.56], size: [0.86, 0.36, 0.16], paint: "@metal", corner: 0.05}
+  - {id: pack-grille, type: louvre, on: pack.south, at: [0, 0.03], out: -0.02, size: [0.5, 0.1], slats: 3, paint: "@frame"}
+  - {id: stack-l, type: cylinder, on: pack.top, at: [-0.3, -0.04], radius: 0.075, height: 0.22, paint: bare_steel, rims: true,
+     bands: 2}
+  - {id: stack-r, type: cylinder, on: pack.top, at: [0.3, -0.04], radius: 0.075, height: 0.22, paint: bare_steel, rims: true,
+     bands: 2}
+  - {id: grille, type: louvre, on: hull.south, at: [0, 0.08], out: -0.03, size: [0.8, 0.18], slats: 5, paint: "@frame"}
+  - {id: tail-l, type: lamp, on: hull.south, at: [-0.66, 0.14], color: red, size: 0.06}
+  - {id: tail-r, type: lamp, on: hull.south, at: [0.66, 0.14], color: red, size: 0.06}

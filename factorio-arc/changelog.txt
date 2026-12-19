@@ -1,0 +1,26 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.5.1
+Date: 2026-12-19
+  Graphics:
+    - The Salvo has its own art: a heavy drone with two big side fans, a tail fan and a round rocket pod on each shoulder, with a player-colour mask.
+    - The Warden has its own art: a heavy faceted shell with a big disc on top, carried low on four short, splayed legs with black ball knees. A raised spine runs back from the disc, and a chevron brow points down over a small face with one sensor light. The shell's side lobes take the player colour.
+  Changes:
+    - The Warden walks on four legs instead of six, stepping in diagonal pairs. Its gun now fires from the emitter low on its face.
+  Bugfixes:
+    - Gun flashes and rockets now start at the guns and rocket pods drawn on the bots, in every facing, instead of high above them.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.0
+Date: 2026-12-19
+  Features:
+    - Bot foundry, drop bay and command uplink: buildings for space platforms only.
+    - Three combat bots, all remote-controlled: the Skimmer (a light flying drone dropped as a wing of 3, with endless bullets), the Salvo (a heavy flying drone with 4 rocket launchers that crashes when destroyed) and the Warden (a six-legged armoured walker with a gatling gun).
+    - Orbital drop: from a platform parked over a planet, drag the drop designator over a charted spot in the remote view to land a bot there by cargo pod.
+    - Drop rules: flyers need enough air for their weight; the Warden needs gravity.
+    - Each powered uplink allows 3 Skimmers, 1 Salvo and 1 Warden in play.
+    - Bots patrol where they land or were last sent; remote-click a friendly bot to escort it.
+    - Destroyed bots drop a salvage part; rebuild recipes use it in place of processing units.
+    - Resupply crates refill a Salvo's or Warden's guns from orbit.
+    - Rogue bots: Skimmers, Salvos and Wardens on a hostile force land near players, patrol, hunt player characters, and show an aim line and play a warning sound before every volley. They drop salvage too.
+    - Map settings for rogue arrivals: on or off, time to the first arrival, interval, most per planet, and whether rogues and biters fight.
+  Graphics:
+    - The Skimmer has its own art with a player-colour mask. The Salvo, the Warden and the buildings use resized vanilla sprites for now.
