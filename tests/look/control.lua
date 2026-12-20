@@ -1,19 +1,22 @@
 -- Art check for factorio-arc, run by tests/run.py look: pictures of a bot in game, standing and walking.
 --
--- A player Warden and a rogue Warden stand on flat grass, a vanilla spidertron beside them for scale.
--- The scenario holds both Wardens' torsos at 4 facings in turn and takes a close screenshot of each
--- (script-output/arc-test/look-<facing>.png), then sends them walking and takes a few more
--- (look-walk-<n>.png), and one wide picture of all three (look-wide.png). Pictures only: the one
--- check is that the bots exist. Writes results.json and done.txt.
+-- A player bot and a rogue bot of one kind (config.kind, the Warden unless run.py --kind says) stand
+-- on flat grass, a vanilla spidertron beside them for scale. The scenario holds both torsos at 4
+-- facings in turn and takes a close screenshot of each (script-output/arc-test/look-<facing>.png),
+-- one at night (look-night.png), then sends them walking and takes a few more (look-walk-<n>.png),
+-- and one wide picture of all three (look-wide.png). Pictures only: the checks are that the bots
+-- exist; notes.txt gives the player bot's height and selection box. Writes results.json and done.txt.
 
 local OUT = "arc-test/"
-local KIND = "warden"
+local config = require("config")
+local KIND = config.kind or "warden"
+local NAME = "arc-" .. KIND
 local SPOT, ROGUE_SPOT, PEER_SPOT = {x = 0.5, y = 0.5}, {x = 8.5, y = 0.5}, {x = -8.5, y = 0.5}
 local START, HOLD, FACINGS = 120, 90, 4
 local WALK = START + HOLD * FACINGS
 local WALK_SHOTS = {WALK + 60, WALK + 100, WALK + 140, WALK + 180}
 
-local results = {}
+local results, notes = {}, {}
 local state = {}
 
 local function check(name, ok, detail)
@@ -36,11 +39,11 @@ local function flatten(r)
   s.set_tiles(tiles)
 end
 
-local function shot(name, position, zoom, resolution)
+local function shot(name, position, zoom, resolution, daytime)
   game.take_screenshot
   {
     surface = surface(), position = position, resolution = resolution or {768, 768}, zoom = zoom,
-    path = OUT .. name .. ".png", show_entity_info = false, hide_clouds = true, daytime = 0,
+    path = OUT .. name .. ".png", show_entity_info = false, hide_clouds = true, daytime = daytime or 0,
     force_render = true, anti_alias = true,
   }
 end
@@ -62,11 +65,17 @@ script.on_event(defines.events.on_tick, function(event)
     local first = type(made) == "table" and made[1] or made
     state.rogue = type(first) == "number" and game.get_entity_by_unit_number(first) or first
     if not (state.rogue and state.rogue.valid) then
-      state.rogue = surface().find_entities_filtered{name = "arc-warden", force = "enemy", limit = 1}[1]
+      state.rogue = surface().find_entities_filtered{name = NAME, force = "enemy", limit = 1}[1]
     end
     state.peer = surface().create_entity{name = "spidertron", position = PEER_SPOT, force = "player"}
-    check("a player Warden stands at the spot", state.bot and state.bot.valid)
-    check("a rogue Warden stands beside it", state.rogue and state.rogue.valid)
+    check("a player " .. KIND .. " stands at the spot", state.bot and state.bot.valid)
+    check("a rogue " .. KIND .. " stands beside it", state.rogue and state.rogue.valid)
+    if state.bot and state.bot.valid then
+      local e, b = state.bot, state.bot.selection_box
+      notes[#notes + 1] = string.format("%s height %.2f; selection box (%.2f, %.2f) to (%.2f, %.2f) from its position",
+        NAME, prototypes.entity[NAME].height, b.left_top.x - e.position.x, b.left_top.y - e.position.y,
+        b.right_bottom.x - e.position.x, b.right_bottom.y - e.position.y)
+    end
   elseif tick > 60 and tick < WALK then
     local index = math.max(0, math.floor((tick - START) / HOLD))
     for _, e in pairs(bots()) do
@@ -78,6 +87,7 @@ script.on_event(defines.events.on_tick, function(event)
     if tick >= START and (tick - START) % HOLD == HOLD - 1 and state.bot and state.bot.valid then
       local p = state.bot.position
       shot("look-" .. index, {p.x + 4, p.y - 0.5}, 2, {1024, 512})
+      if index == 0 then shot("look-night", {p.x + 4, p.y - 4}, 1, {1024, 512}, 0.5) end
     end
   elseif tick == WALK then
     for _, e in pairs(bots()) do
@@ -98,6 +108,7 @@ script.on_event(defines.events.on_tick, function(event)
       shot("look-wide", {p.x, p.y - 0.5}, 1, {1280, 640})
     end
     helpers.write_file(OUT .. "results.json", helpers.table_to_json(results))
+    helpers.write_file(OUT .. "notes.txt", table.concat(notes, "\n") .. "\n")
   elseif tick == WALK_SHOTS[#WALK_SHOTS] + 210 then
     state.finished = true
     helpers.write_file(OUT .. "done.txt", "done")

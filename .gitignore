@@ -19,6 +19,10 @@ art/mods/
 art/*/ingame/
 art/*/score/
 art/*/verify/
+# The Salvo's source model stays local (salvo.brief.md): its exported hull and reference renders
+art/salvo/meshes/salvo-hull.glb
+art/salvo/refs/
+art/salvo/reference-cut.png
 
 # Local Claude Code settings
 .claude/

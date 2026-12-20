@@ -1,103 +1,97 @@
-# Salvo: the heavy rocket drone of factorio-arc (the Rocketeer role in the design doc). An original
-# design, not a copy of any Arc Raiders machine: a wide armoured hull carried by two big ducted fans
-# on stub wings and a small tail fan, with a round seven-tube rocket pod on each shoulder and a row of
-# red sensor lamps across a blunt nose. Same family rules as the Skimmer: the big light shells (hull and fan
-# shrouds) take the player colour through the tint mask; the mechanical parts (pods, wings, blades,
-# skids, nose) stay dark steel, with red bands and rocket tips on the pods. Red and green navigation lamps mark left and right.
-#
-# Rendered as a 64-direction vehicle (car peer). In factorio-arc the sheets become the torso of a
-# spider-vehicle with hidden legs; this preview mod is a car only to check the look.
+# Salvo: a flying, remote-only combat robot rebuilt from examples/salvo/salvo.brief.md.
+# A flat forked-delta body under faceted humps and a cowl, four tilted jet pods on arms, fixed rocket
+# launchers underneath. Packed as a spidertron with unseen legs; `lift` draws it hovering.
+# The finish follows the Warden's legs (factorio-arc): bronze-gunmetal panels, near-black recesses and
+# pivots, bare steel pins and rods, streaked and dusty. The cowl and its dome carry the player colour.
 #
 #   python tools/kit.py look   THIS.yaml --blockout    # grey model, 8 directions
-#   python tools/kit.py all    THIS.yaml --mod MOD
-#   python tools/kit.py verify THIS.yaml --mod MOD
-name: arc-salvo
+#   python tools/kit.py all    THIS.yaml --mod mods/fa-salvo
+#   python tools/kit.py verify THIS.yaml --mod mods/fa-salvo
+name: fa-salvo
 title: Salvo
 kind: vehicle
-tiles: [3, 3]
+tiles: [4, 3]
 directions: 64
-loop: 6
-palette: {paint: steel, light: cream, accent: red, frame: iron, metal: steel}
-prototype: {copy: car/tank}    # preview only; the real bot is a spider-vehicle
-render: {samples: 64}
+loop: 1
+lift: 0.7          # it flies: the shadow stays on the ground
+render: {weathering: {chips: 0.3, rust_tones: 0.1, streaks: 0.2, stains: 0.15, dust: 0.3}}    # the Warden's wear
+pack: {mask_gain: 0.65}   # the cowl is the player colour: clear as the Warden's lobes; 0.8 clips its top
+palette: {paint: "steel#48433b", light: cream, accent: red, frame: "steel#23201d", metal: steel, deck: steel}   # the Warden legs' bronze gunmetal and near-black
+prototype: {copy: spider-vehicle/spidertron}    # remote only: waypoints, patrol, its own targeting; legs unseen
+blueprint: salvo.brief.md
+reference: {image: refs/game.png, features: [flat dark forked-delta body, pale teardrop cowl with a ring hatch, four round jet pods on arms at the corners, rocket launchers hanging under the middle, a lantern at the front]}
 
 parts:
-  # landing skids and the struts that carry the hull
-  - {id: skid-l, type: box, at: [-0.36, 0], size: [0.07, 1.25, 0.05], paint: "@metal", corner: 0.025}
-  - {id: skid-r, type: box, at: [0.36, 0], size: [0.07, 1.25, 0.05], paint: "@metal", corner: 0.025}
-  - {id: strut-fl, type: beam, from: [-0.36, 0.35, 0.04], to: [-0.22, 0.35, 0.34], size: 0.045}
-  - {id: strut-fr, type: beam, from: [0.36, 0.35, 0.04], to: [0.22, 0.35, 0.34], size: 0.045}
-  - {id: strut-rl, type: beam, from: [-0.36, -0.35, 0.04], to: [-0.22, -0.35, 0.34], size: 0.045}
-  - {id: strut-rr, type: beam, from: [0.36, -0.35, 0.04], to: [0.22, -0.35, 0.34], size: 0.045}
+  # Game units; front north (+y). Heights from the model's ground; `lift` raises it all.
+  # @paint bronze gunmetal, @frame near black, @metal and bare_steel on pins, rods and bolts.
 
-  # hull: the Skimmer's rounded armoured shell (meshes/shell.obj, art/skimmer/make_shell.py), broader
-  # and longer, in the player colour; a dark keel, side vents and twin exhausts break it up
-  - {id: shell, type: mesh, file: meshes/shell.obj, at: [0, -0.04], z: 0.28, fit: box, size: [1.12, 1.6, 0.56],
-     paint: mask, smooth: 60}
-  - {id: keel, type: box, on: shell.top, at: [0, -0.18], z: -0.04, size: [0.12, 0.42, 0.06], paint: "@frame", corner: 0.02}
-  - {id: hatch, type: box, on: shell.top, at: [0, 0.3], z: -0.05, size: [0.26, 0.22, 0.05], paint: "@frame", corner: 0.04}
-  - {id: antenna, type: cylinder, on: keel.top, at: [0.03, -0.14], radius: 0.014, height: 0.3, paint: "@metal"}
-  - {id: vent-l, type: louvre, on: shell.west, at: [-0.3, 0.2], out: -0.03, size: [0.34, 0.12], slats: 4, paint: "@frame"}
-  - {id: vent-r, type: louvre, on: shell.east, at: [0.3, 0.2], out: -0.03, size: [0.34, 0.12], slats: 4, paint: "@frame"}
-  - {id: exhaust-l, type: cylinder, on: shell.south, at: [-0.18, 0.16], out: -0.05, radius: 0.08, height: 0.1, axis: y,
-     paint: bare_steel, rims: true}
-  - {id: exhaust-r, type: cylinder, on: shell.south, at: [0.18, 0.16], out: -0.05, radius: 0.08, height: 0.1, axis: y,
-     paint: bare_steel, rims: true}
+  # underneath: the rocket launchers on a mast
+  - {id: pod, type: box, at: [0, -0.55], size: [0.5, 0.95, 0.3], paint: "@frame", corner: 0.05}
+  - {id: launcher-l, type: box, at: [-0.43, -0.5], size: [0.34, 0.66, 0.34], corner: 0.03, rot: -8}
+  - {id: launcher-r, type: box, at: [0.43, -0.5], size: [0.34, 0.66, 0.34], corner: 0.03, rot: 8}
+  - {id: tube-l1, type: cylinder, on: launcher-l.north, at: [-0.08, 0.07], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-l2, type: cylinder, on: launcher-l.north, at: [0.08, 0.07], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-l3, type: cylinder, on: launcher-l.north, at: [-0.08, 0.2], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-l4, type: cylinder, on: launcher-l.north, at: [0.08, 0.2], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-r1, type: cylinder, on: launcher-r.north, at: [-0.08, 0.07], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-r2, type: cylinder, on: launcher-r.north, at: [0.08, 0.07], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-r3, type: cylinder, on: launcher-r.north, at: [-0.08, 0.2], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: tube-r4, type: cylinder, on: launcher-r.north, at: [0.08, 0.2], radius: 0.055, height: 0.04, axis: y, paint: coal}
+  - {id: mast-foot, type: cylinder, on: pod.top, at: [0, 0.05], radius: 0.26, height: 0.07, paint: "@metal", bolts: 6}
+  - {id: mast, type: cylinder, on: mast-foot.top, radius: 0.17, top_radius: 0.14, height: 0.42, paint: "@frame", bands: 2}
+  - {id: keel, type: box, at: [0, -0.15], z: 0.88, size: [1.3, 1.2, 0.12], paint: "@frame", corner: 0.1}
+  - {id: tail, type: box, at: [0, -0.95], z: 0.86, size: [1.1, 0.8, 0.28], corner: 0.06}
+  - {id: belly, type: box, at: [0, -0.45], z: 0.79, size: [0.64, 0.62, 0.16], paint: "@frame", corner: 0.06}
 
-  # blunt dark nose with a row of three red sensor lamps
-  - {id: nose, type: box, at: [0, 0.72], z: 0.34, size: [0.6, 0.3, 0.3], paint: "@metal", corner: 0.08}
-  - {id: visor, type: box, on: nose.north, at: [0, 0.13], out: -0.01, size: [0.42, 0.1, 0.03], paint: rubber, corner: 0.02}
-  - {id: eye-l, type: lamp, on: visor.north, at: [-0.13, 0.015], color: red, size: 0.07}
-  - {id: eye-c, type: lamp, on: visor.north, at: [0, 0.01], color: red, size: 0.08}
-  - {id: eye-r, type: lamp, on: visor.north, at: [0.13, 0.015], color: red, size: 0.07}
+  # the wing: a thin plate, a delta pointing forward, with a near-black trailing edge
+  - {id: wing-band, type: box, at: [0, -0.4], z: 0.95, size: [3.5, 0.45, 0.12], corner: 0.03}
+  - {id: wing-mid, type: box, at: [0, 0.02], z: 0.95, size: [2.0, 0.86, 0.12]}
+  - {id: wing-l, type: box, at: [-0.98, 0.17], z: 0.95, size: [0.42, 1.52, 0.12], rot: -40.7}
+  - {id: wing-r, type: box, at: [0.98, 0.17], z: 0.95, size: [0.42, 1.52, 0.12], rot: 40.7}
+  - {id: wing-edge, type: box, at: [0, -0.65], z: 0.93, size: [3.3, 0.06, 0.1], paint: "@frame"}
 
-  # round rocket pods on the shoulders, on short pylons: seven tubes each, red rocket tips showing,
-  # a red band near the mouth
-  - {id: pylon-l, type: box, at: [-0.56, 0.16], z: 0.44, size: [0.2, 0.34, 0.12], paint: "@frame", corner: 0.03}
-  - {id: pod-l, type: cylinder, at: [-0.68, 0.2], z: 0.5, radius: 0.16, height: 0.72, axis: y, paint: "@metal", rims: true}
-  - {id: band-l, type: cylinder, at: [-0.68, 0.44], z: 0.495, radius: 0.165, height: 0.07, axis: y, paint: "#b8291f"}
-  - {id: tube-l1, type: cylinder, on: pod-l.north, at: [0, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l1, type: cylinder, on: tube-l1.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l2, type: cylinder, on: pod-l.north, at: [-0.09, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l2, type: cylinder, on: tube-l2.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l3, type: cylinder, on: pod-l.north, at: [0.09, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l3, type: cylinder, on: tube-l3.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l4, type: cylinder, on: pod-l.north, at: [-0.045, 0.202], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l4, type: cylinder, on: tube-l4.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l5, type: cylinder, on: pod-l.north, at: [0.045, 0.202], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l5, type: cylinder, on: tube-l5.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l6, type: cylinder, on: pod-l.north, at: [-0.045, 0.046], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l6, type: cylinder, on: tube-l6.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-l7, type: cylinder, on: pod-l.north, at: [0.045, 0.046], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-l7, type: cylinder, on: tube-l7.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: pylon-r, type: box, at: [0.56, 0.16], z: 0.44, size: [0.2, 0.34, 0.12], paint: "@frame", corner: 0.03}
-  - {id: pod-r, type: cylinder, at: [0.68, 0.2], z: 0.5, radius: 0.16, height: 0.72, axis: y, paint: "@metal", rims: true}
-  - {id: band-r, type: cylinder, at: [0.68, 0.44], z: 0.495, radius: 0.165, height: 0.07, axis: y, paint: "#b8291f"}
-  - {id: tube-r1, type: cylinder, on: pod-r.north, at: [0, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r1, type: cylinder, on: tube-r1.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r2, type: cylinder, on: pod-r.north, at: [-0.09, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r2, type: cylinder, on: tube-r2.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r3, type: cylinder, on: pod-r.north, at: [0.09, 0.124], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r3, type: cylinder, on: tube-r3.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r4, type: cylinder, on: pod-r.north, at: [-0.045, 0.202], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r4, type: cylinder, on: tube-r4.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r5, type: cylinder, on: pod-r.north, at: [0.045, 0.202], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r5, type: cylinder, on: tube-r5.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r6, type: cylinder, on: pod-r.north, at: [-0.045, 0.046], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r6, type: cylinder, on: tube-r6.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
-  - {id: tube-r7, type: cylinder, on: pod-r.north, at: [0.045, 0.046], radius: 0.036, height: 0.02, axis: y, paint: rubber, rims: true}
-  - {id: tip-r7, type: cylinder, on: tube-r7.north, at: [0, 0.012], out: -0.012, radius: 0.024, height: 0.03, axis: y, paint: "#d0301f"}
+  # two long faceted humps beside the cowl, high at the back, sharp chamfers
+  - {id: hump-l, type: wedge, at: [-0.78, 0.28], z: 1.07, size: [0.62, 1.95, 0.56], slope: north, run: 1.0, corner: 0.05, rot: -9}
+  - {id: hump-r, type: wedge, at: [0.78, 0.28], z: 1.07, size: [0.62, 1.95, 0.56], slope: north, run: 1.0, corner: 0.05, rot: 9}
+  - {id: vent-hl, type: louvre, on: hump-l.west, at: [0.35, 0.12], size: [0.5, 0.2], slats: 4}
+  - {id: vent-hr, type: louvre, on: hump-r.east, at: [-0.35, 0.12], size: [0.5, 0.2], slats: 4}
+  # the pointed head at the front of the cowl, with the lantern in it
+  - {id: head, type: wedge, at: [0, 0.3], z: 1.07, size: [0.56, 0.46, 0.56], slope: north, run: 0.24, corner: 0.04}
+  - {id: lantern, type: lamp, on: head.north, at: [0, 0.06], color: white, size: 0.14}
+  # the sensor blocks at the back
+  - {id: sensor-l, type: box, at: [-0.9, -1.0], z: 1.07, size: [0.26, 0.55, 0.58], corner: 0.03}
+  - {id: sensor-r, type: box, at: [0.9, -1.0], z: 1.07, size: [0.26, 0.55, 0.58], corner: 0.03}
+  - {id: vent-sl, type: louvre, on: sensor-l.south, at: [0, 0.22], size: [0.18, 0.24], slats: 3}
+  - {id: vent-sr, type: louvre, on: sensor-r.south, at: [0, 0.22], size: [0.18, 0.24], slats: 3}
 
-  # two big ducted fans on stub wings, and a small tail fan on a boom; the shrouds take the player
-  # colour; the side fans counter-rotate (5 blades, a fifth of a turn a loop)
-  - {id: wing-l, type: box, at: [-0.8, -0.1], z: 0.46, size: [0.5, 0.3, 0.07], paint: "@frame", corner: 0.03}
-  - {id: wing-r, type: box, at: [0.8, -0.1], z: 0.46, size: [0.5, 0.3, 0.07], paint: "@frame", corner: 0.03}
-  - {id: nacelle-l, type: cylinder, at: [-1.12, -0.1], z: 0.42, radius: 0.42, height: 0.13, paint: mask, rims: true}
-  - {id: nacelle-r, type: cylinder, at: [1.12, -0.1], z: 0.42, radius: 0.42, height: 0.13, paint: mask, rims: true}
-  - {id: fan-l, type: fan, on: nacelle-l.top, at: [0, 0], radius: 0.36, blades: 5, turns: 0.2, paint: mask}
-  - {id: fan-r, type: fan, on: nacelle-r.top, at: [0, 0], radius: 0.36, blades: 5, turns: -0.2, paint: mask}
-  - {id: boom, type: beam, from: [0, -0.76, 0.5], to: [0, -1.12, 0.5], size: 0.09, paint: "@frame"}
-  - {id: nacelle-t, type: cylinder, at: [0, -1.34], z: 0.44, radius: 0.25, height: 0.1, paint: mask, rims: true}
-  - {id: fan-t, type: fan, on: nacelle-t.top, at: [0, 0], radius: 0.21, blades: 5, turns: 0.2, paint: mask}
-  - {id: nav-l, type: lamp, on: nacelle-l.west, at: [0, 0.01], color: red, size: 0.06}
-  - {id: nav-r, type: lamp, on: nacelle-r.east, at: [0, 0.01], color: green, size: 0.06}
+  # the cowl and its faceted dome carry the player colour; dark seams and a bolted collar break them up
+  - {id: cowl, type: box, at: [0, -0.42], z: 1.07, size: [1.15, 1.95, 0.34], paint: mask, corner: 0.4, batter: 0.16}
+  - {id: seam-f, type: box, on: cowl.top, at: [0, 0.6], size: [0.62, 0.035, 0.012], paint: "@frame", bevel: 0.004}
+  - {id: seam-r, type: box, on: cowl.top, at: [0, -0.6], size: [0.62, 0.035, 0.012], paint: "@frame", bevel: 0.004}
+  - {id: collar, type: cylinder, on: cowl.top, at: [0, 0.03], radius: 0.48, height: 0.03, paint: "@frame", bolts: 10}
+  - {id: dome, type: lathe, on: cowl.top, at: [0, 0.03], profile: [[0.44, 0], [0.4, 0.06], [0.3, 0.11], [0.15, 0.14], [0, 0.15]], paint: mask, segments: 12}
+  - {id: hatch, type: torus, on: cowl.top, at: [0, 0.03], z: 0.07, radius: 0.3, section: 0.035, paint: "@metal"}
+  - {id: port, type: cylinder, on: cowl.top, at: [0.2, 0.2], radius: 0.07, height: 0.03, paint: coal}
+
+  # four jet pods on arms, tilted so their intakes face up and in toward the body: each arm swivels
+  # in a near-black drum at the body, with a bare hydraulic rod in a dark sleeve above it
+  - {id: hip-fl, type: cylinder, at: [-1.07, 0.76], z: 1.15, radius: 0.12, height: 0.2, paint: "@frame", bolts: 4}
+  - {id: hip-fr, type: cylinder, at: [1.07, 0.76], z: 1.15, radius: 0.12, height: 0.2, paint: "@frame", bolts: 4}
+  - {id: hip-rl, type: cylinder, at: [-1.05, -0.55], z: 1.07, radius: 0.14, height: 0.26, paint: "@frame", bolts: 4}
+  - {id: hip-rr, type: cylinder, at: [1.05, -0.55], z: 1.07, radius: 0.14, height: 0.26, paint: "@frame", bolts: 4}
+  - {id: arm-fl, type: beam, from: [-0.95, 0.72, 1.25], to: [-1.5, 1.08, 1.68], size: 0.16, paint: "@paint"}
+  - {id: arm-fr, type: beam, from: [0.95, 0.72, 1.25], to: [1.5, 1.08, 1.68], size: 0.16, paint: "@paint"}
+  - {id: arm-rl, type: beam, from: [-1.05, -0.55, 1.25], to: [-1.45, -0.95, 1.68], size: 0.16, paint: "@paint"}
+  - {id: arm-rr, type: beam, from: [1.05, -0.55, 1.25], to: [1.45, -0.95, 1.68], size: 0.16, paint: "@paint"}
+  - {id: rod-fl, type: beam, from: [-1.07, 0.76, 1.37], to: [-1.5, 1.08, 1.8], size: 0.045, paint: bare_steel}
+  - {id: rod-fr, type: beam, from: [1.07, 0.76, 1.37], to: [1.5, 1.08, 1.8], size: 0.045, paint: bare_steel}
+  - {id: rod-rl, type: beam, from: [-1.05, -0.55, 1.37], to: [-1.45, -0.95, 1.8], size: 0.045, paint: bare_steel}
+  - {id: rod-rr, type: beam, from: [1.05, -0.55, 1.37], to: [1.45, -0.95, 1.8], size: 0.045, paint: bare_steel}
+  - {id: sleeve-fl, type: beam, from: [-1.07, 0.76, 1.37], to: [-1.29, 0.92, 1.58], size: 0.085, paint: "@frame"}
+  - {id: sleeve-fr, type: beam, from: [1.07, 0.76, 1.37], to: [1.29, 0.92, 1.58], size: 0.085, paint: "@frame"}
+  - {id: sleeve-rl, type: beam, from: [-1.05, -0.55, 1.37], to: [-1.25, -0.75, 1.585], size: 0.085, paint: "@frame"}
+  - {id: sleeve-rr, type: beam, from: [1.05, -0.55, 1.37], to: [1.25, -0.75, 1.585], size: 0.085, paint: "@frame"}
+  - {id: jet-fl, type: nacelle, at: [-1.89, 1.15], z: 1.66, radius: 0.5, length: 0.95, tilt: [12, 45], bands: [0.22]}
+  - {id: jet-fr, type: nacelle, at: [1.89, 1.15], z: 1.66, radius: 0.5, length: 0.95, tilt: [12, -45], bands: [0.22]}
+  - {id: jet-rl, type: nacelle, at: [-1.89, -1.01], z: 1.66, radius: 0.5, length: 0.95, tilt: [-8, 45], bands: [0.22]}
+  - {id: jet-rr, type: nacelle, at: [1.89, -1.01], z: 1.66, radius: 0.5, length: 0.95, tilt: [-8, -45], bands: [0.22]}

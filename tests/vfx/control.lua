@@ -3,9 +3,11 @@
 -- One bot of each kind (player force, standing still) fires at an unarmed enemy gun turret 10 tiles
 -- east, healed every tick. The scenario holds each torso at 8 facings in turn (60 ticks each) and
 -- records where each muzzle effect appears, relative to the bot: the gunshot flash for bullets,
--- each rocket where it is first seen for the Salvo. It writes the mean offset per facing to notes.txt and takes close
--- screenshots (script-output/arc-test/shot-<kind>-<facing>.png) at the first flash of 4 facings;
--- a small magenta ring marks each flash, so it can be compared with where the gun is drawn.
+-- each rocket where it is first seen for the Salvo. "salvo rocket" lines follow a rocket for two more
+-- ticks: its first step is about 0.12 tiles, so it started one step back from where it was first seen.
+-- It writes the mean offset per facing to notes.txt and takes close screenshots
+-- (script-output/arc-test/shot-<kind>-<facing>.png) at the first flash of 4 facings; a small magenta
+-- ring marks each flash, so it can be compared with where the gun is drawn.
 -- Writes script-output/arc-test/results.json and done.txt.
 
 local OUT = "arc-test/"
@@ -16,7 +18,7 @@ local START, HOLD, FACINGS = 120, 60, 8
 local PICTURE = {[1] = true, [3] = true, [5] = true, [7] = true}
 
 local results, notes = {}, {}
-local state = {bots = {}, targets = {}, seen = {}, sums = {}, pictured = {}, last = {}}
+local state = {bots = {}, targets = {}, seen = {}, sums = {}, pictured = {}, last = {}, tracks = {}}
 
 local function check(name, ok, detail)
   results[#results + 1] = {name = name, ok = ok and true or false, detail = detail ~= nil and tostring(detail) or nil}
@@ -72,8 +74,10 @@ script.on_event(defines.events.on_tick, function(event)
       if e and e.valid then
         e.autopilot_destination = nil
         e.torso_orientation = facing
-        -- the first 10 ticks of a facing are skipped: a flash from the old facing may linger
-        if tick >= START and (tick - START) % HOLD >= 10 then
+        -- the first 10 ticks of a facing are not counted, as a flash from the old facing may linger,
+        -- but rockets are followed through them: one fired then is not taken for a new one later
+        if tick >= START then
+          local counting = (tick - START) % HOLD >= 10
           local sum = state.sums[kind][index] or {n = 0, x = 0, y = 0}
           state.sums[kind][index] = sum
           local now = {}
@@ -88,7 +92,11 @@ script.on_event(defines.events.on_tick, function(event)
               end
             end
             state.seen[born] = true
-            if fresh then
+            if fresh and counting and kind == "salvo" and #state.tracks < 48 then
+              -- follow the rocket for two more ticks: its step backs out where it started
+              state.tracks[#state.tracks + 1] = {rocket = m, facing = facing, bot = e.position, path = {m.position}}
+            end
+            if fresh and counting then
               sum.n = sum.n + 1
               sum.x = sum.x + m.position.x - e.position.x
               sum.y = sum.y + m.position.y - e.position.y
@@ -110,7 +118,19 @@ script.on_event(defines.events.on_tick, function(event)
         end
       end
     end
-  elseif tick == START + HOLD * FACINGS then
+  end
+  for _, tr in pairs(state.tracks) do
+    if #tr.path < 3 and tr.rocket.valid and tr.seen_tick ~= tick then
+      if tr.seen_tick then tr.path[#tr.path + 1] = tr.rocket.position end
+      tr.seen_tick = tick
+    end
+  end
+  if tick == START + HOLD * FACINGS then
+    for _, tr in pairs(state.tracks) do
+      local q = {}
+      for _, pos in ipairs(tr.path) do q[#q + 1] = string.format("(%.2f, %.2f)", pos.x - tr.bot.x, pos.y - tr.bot.y) end
+      notes[#notes + 1] = string.format("salvo rocket at facing %.3f: %s", tr.facing, table.concat(q, " "))
+    end
     for _, kind in ipairs(KINDS) do
       local seen, parts = 0, {}
       for index = 0, FACINGS - 1 do

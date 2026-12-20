@@ -10,7 +10,10 @@ window on that scenario, and closes it when the scenario writes done.txt.
 
 --mod-zip PATH loads a zip made by tools/package.py instead of the factorio-arc folder.
 
-    python tests/run.py look    # pictures of the Warden in game, standing and walking, in
+    python tests/run.py waves                  # a rogue Salvo's waves and the Salvo's flight poses,
+                                # pictures in script-output/arc-test/waves-*.png
+    python tests/run.py look [--kind salvo]    # pictures of a bot in game (the Warden unless
+                                # --kind says), standing, walking and at night, in
                                 # script-output/arc-test/look-*.png
 
 --wait-click N keeps the game open up to N seconds for a step only real input can do, and the
@@ -34,10 +37,12 @@ TESTS = Path(__file__).resolve().parent
 HARNESS = "arc-test-harness"
 BUILTIN = ("space-age", "quality", "elevated-rails")
 ERROR_RE = re.compile(r"^\s*\d+\.\d+ (Error|Failed)\b|Failed to load mods", re.I)
+# not the mod's: the Steam build runs without the Steam client, saying so in the log
+IGNORED_RE = re.compile(r"Steam API could not be initialized")
 DEFAULT_EXE = r"D:\SteamLibrary\steamapps\common\Factorio\bin\x64\factorio.exe"
 
 
-def build_profile(work, data_dir, scenario, wait_click, mod_zip=None):
+def build_profile(work, data_dir, scenario, wait_click, mod_zip=None, kind="warden"):
     if work.exists():
         shutil.rmtree(work)
     write, mods = work / "write", work / "mods"
@@ -59,7 +64,8 @@ def build_profile(work, data_dir, scenario, wait_click, mod_zip=None):
         "name": HARNESS, "version": "0.1.0", "title": "factorio-arc test harness", "author": "factorio-arc",
         "factorio_version": info["factorio_version"], "dependencies": ["base", info["name"]]}, indent=2))
     shutil.copy(TESTS / scenario / "control.lua", scen / "control.lua")
-    (scen / "config.lua").write_text(f"return {{wait_click = {int(wait_click)}}}\n", encoding="utf-8")
+    (scen / "config.lua").write_text(f"return {{wait_click = {int(wait_click)}, kind = {json.dumps(kind)}}}\n",
+                                      encoding="utf-8")
     (scen / "description.json").write_text('{ "order": "a", "multiplayer-compatible": false }')
 
     entries = [{"name": "base", "enabled": True}]
@@ -87,13 +93,15 @@ def log_errors(write):
     log = write / "factorio-current.log"
     if not log.is_file():
         return []
-    return [l.rstrip() for l in log.read_text(errors="ignore").splitlines() if ERROR_RE.search(l)]
+    return [l.rstrip() for l in log.read_text(errors="ignore").splitlines()
+            if ERROR_RE.search(l) and not IGNORED_RE.search(l)]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("scenario", nargs="?", default="m1", help="m1, m2, m3, m4, m5, balance, vfx or look")
+    ap.add_argument("scenario", nargs="?", default="m1", help="m1, m2, m3, m4, m5, balance, vfx, look or waves")
     ap.add_argument("--wait-click", type=int, default=0)
+    ap.add_argument("--kind", default="warden", help="look: which bot to picture (skimmer, salvo or warden)")
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--work", type=Path, default=ROOT / "tests" / ".work")
     ap.add_argument("--mod-zip", type=Path, help="load this packaged zip instead of the mod folder")
@@ -102,7 +110,7 @@ def main():
     exe = Path(os.environ.get("FACTORIO_EXE", DEFAULT_EXE))
     data_dir = exe.parents[2] / "data"
     work = args.work.resolve()
-    write, mods = build_profile(work, data_dir, args.scenario, args.wait_click, args.mod_zip)
+    write, mods = build_profile(work, data_dir, args.scenario, args.wait_click, args.mod_zip, args.kind)
     out = write / "script-output" / "arc-test"
 
     cmd = [str(exe), "--config", (work / "config.ini").as_posix(), "--mod-directory", mods.as_posix(),

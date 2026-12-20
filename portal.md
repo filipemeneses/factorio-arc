@@ -35,6 +35,7 @@ Rogue Skimmers, Salvos and Wardens, in red, land near players on planets:
 - Arrivals grow with enemy evolution: a Skimmer wing, then a Salvo from 0.3, then a Warden from 0.6.
 - They patrol where they land and hunt any player character that comes close. When you get away, they search where they last saw you.
 - Before every volley they draw a red aim line to their target and play a warning sound. Then they fire for a few seconds and pause.
+- A rogue Salvo attacks in waves: one or two rockets from afar, then a push with four more as it flies at you. Hit it and it backs off, then comes back.
 - They attack turrets and your bots too, and drop salvage when destroyed.
 
 **Map settings:**

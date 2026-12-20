@@ -1,6 +1,8 @@
 -- Bot registry: every live bot with its kind and patrol anchor.
 -- storage.bots[unit_number] = {entity = LuaEntity, kind = string, anchor = MapPosition}
 
+local flight = require("scripts.flight")
+
 local bots = {}
 
 bots.KINDS =
@@ -71,6 +73,7 @@ function bots.register(entity, owner)
   local bot = {entity = entity, kind = kind, anchor = entity.position}
   storage.bots[entity.unit_number] = bot
   script.register_on_object_destroyed(entity)
+  flight.attach(entity)                 -- a Salvo's body, in its colour
   return bot
 end
 

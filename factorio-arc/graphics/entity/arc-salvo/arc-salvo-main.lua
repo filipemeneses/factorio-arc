@@ -1,12 +1,12 @@
 return
 {
-  width = 218,
-  height = 188,
-  shift = util.by_pixel( 0.0, -9.5),
-  line_length = 6,
+  width = 314,
+  height = 254,
+  shift = util.by_pixel( 0.0, -55.0),
+  line_length = 1,
   filenames = {
     "-1.png",
     "-2.png",
   },
-  lines_per_file = 43,
+  lines_per_file = 32,
 }

@@ -3,12 +3,20 @@
 -- before every volley: a red aim line and a warning sound, then a short burst of fire, then a pause.
 -- They are the player's bots on another force, so they drop the same salvage when destroyed.
 --
+-- A Salvo fights in waves instead. It ranges: it aims from afar, nose on its target, and fires 1 or
+-- 2 rockets. After a pause it pushes: it flies at the target with the aim line on it and fires 4
+-- rockets on the way in, then pulls back to its distance, still facing it. Hit by an enemy, it backs
+-- away from the attacker, waits, and starts again from the ranging shots. The script fires its
+-- rockets itself (rogue_shots), so a wave fires exactly so many, at the target it aimed at.
+--
 -- No on_tick handler: a timer every 5 ticks lands due arrivals and steps a sixth of the rogue bots,
 -- so each rogue steps every 0.5 s and the work is spread over the ticks between. A timer every
 -- minute schedules arrivals.
 --
 -- storage.rogues[unit_number] = {entity, kind, anchor, phase, phase_end, target, prey, last_seen,
---                                dest, volleys, first_aim_tick}
+--                                dest, volleys, first_aim_tick, marks (the aim line and ring),
+--                                Salvo: wave ("range" or "push"), next_wave, steer, rearm}
+-- storage.rogue_shots = list of {unit, tick, target, tube}: a Salvo's rockets still to fire
 -- storage.rogue_arrivals = list of {surface, position, group, tick, player_index}, not landed yet
 -- storage.rogue_next[player_index] = tick of that player's next arrival
 -- storage.rogue_log = the last 50 events, newest last: {event, unit, kind, tick, ...}
@@ -16,6 +24,7 @@
 local bots = require("scripts.bots")
 local patrol = require("scripts.patrol")
 local drop = require("scripts.drop")
+local flight = require("scripts.flight")
 
 local rogue = {}
 
@@ -29,11 +38,20 @@ rogue.ARRIVAL_DISTANCE = {60, 90}
 
 -- Per kind, in tiles and ticks: how far it sees a player, how far it keeps from one it hunts, and its
 -- volley rhythm (aim = the warning before it fires, fire = how long it fires, cool = the pause after).
--- height = where the aim line starts, above the bot's ground position.
+-- height = where the aim line starts, above the bot's ground position (the Salvo's: its launchers);
+-- a line on an entity is drawn from its torso, the prototype's height up, so it starts that less.
+-- waves (the Salvo): rockets in a ranging shot and a push, ticks between rockets, the push's warning,
+-- how close a push goes, the pause after ranging (cool follows a push), and when hit: how far it
+-- backs off, for how long, how long it waits before the next wave, and how soon it backs off again.
 rogue.KINDS =
 {
   skimmer = {detect = 40, keep = 8, aim = 60, fire = 150, cool = 90, height = 2.5, sound = "arc-lock-on"},
-  salvo = {detect = 50, keep = 24, aim = 120, fire = 120, cool = 240, height = 3, sound = "arc-lock-on-heavy"},
+  salvo =
+  {
+    detect = 50, keep = 26, aim = 120, cool = 180, height = 0.6, sound = "arc-lock-on-heavy",
+    waves = {range = {1, 2}, push = 4, gap = 25, push_aim = 90, close = 12, pause = 90,
+             back = 14, retreat = 150, regroup = 300, rearm = 900},
+  },
   warden = {detect = 32, keep = 14, aim = 90, fire = 180, cool = 120, height = 1.8, sound = "arc-spin-up"},
 }
 rogue.LOSE = 1.5   -- a hunt ends when the prey is this many times the detection range away
@@ -109,6 +127,7 @@ function rogue.init()
   storage.rogue_next = storage.rogue_next or {}
   storage.rogue_log = storage.rogue_log or {}
   storage.rogue_overrides = storage.rogue_overrides or {}
+  storage.rogue_shots = storage.rogue_shots or {}
   if not rogue.force() then game.create_force(rogue.FORCE) end
   rogue.force().custom_color = rogue.COLOR
   rogue.update_relations()
@@ -138,6 +157,7 @@ function rogue.spawn(surface, kind, position)
   }
   if not entity then return nil, "no-room" end
   entity.color = rogue.COLOR
+  flight.attach(entity)           -- a Salvo's body, in rogue red
   bots.fill_ammo(entity, kind)
   set_targeting(entity, false)    -- it fires only in a volley, after the warning
   local r = {entity = entity, kind = kind, anchor = spot, phase = "idle", phase_end = 0, volleys = 0}
@@ -196,6 +216,7 @@ local function hunt(r, k, here, prey_list)
   end
   local p = prey.position
   r.last_seen = {x = p.x, y = p.y}
+  if r.steer then return end          -- a Salvo pushing in or backing off steers itself
   local d = dist(here, p)
   if d > k.keep + 2 then
     local dest = {x = p.x + (here.x - p.x) / d * k.keep, y = p.y + (here.y - p.y) / d * k.keep}
@@ -225,19 +246,25 @@ local function find_target(r, here, prey_list)
   return r.entity.surface.find_nearest_enemy{position = here, max_distance = reach, force = rogue.FORCE}
 end
 
--- The warning: a red line from the bot to its target and a sound, for as long as it aims.
-local function aim(r, k, target, tick)
+-- The warning: a red line from the bot to its target and a sound, for as long as it aims (warn
+-- ticks, k.aim by default) and linger ticks more.
+local function aim(r, k, target, tick, warn, linger)
   local e = r.entity
-  r.phase, r.phase_end, r.target = "aim", tick + k.aim, target
-  rendering.draw_line
+  warn = warn or k.aim
+  local ttl = warn + (linger or 0)
+  r.phase, r.phase_end, r.target = "aim", tick + warn, target
+  r.marks =
   {
-    surface = e.surface, from = {entity = e, offset = {0, -k.height}}, to = target,
-    color = {r = 1, g = 0.1, b = 0.05, a = 0.85}, width = 2, time_to_live = k.aim,
-  }
-  rendering.draw_circle
-  {
-    surface = e.surface, target = target, radius = 1, color = {r = 1, g = 0.1, b = 0.05, a = 0.85},
-    width = 2, time_to_live = k.aim,
+    rendering.draw_line
+    {
+      surface = e.surface, from = {entity = e, offset = {0, e.prototype.height - k.height}}, to = target,
+      color = {r = 1, g = 0.1, b = 0.05, a = 0.85}, width = 2, time_to_live = ttl,
+    },
+    rendering.draw_circle
+    {
+      surface = e.surface, target = target, radius = 1, color = {r = 1, g = 0.1, b = 0.05, a = 0.85},
+      width = 2, time_to_live = ttl,
+    },
   }
   e.surface.play_sound{path = k.sound, position = e.position}
   r.first_aim_tick = r.first_aim_tick or tick
@@ -245,11 +272,155 @@ local function aim(r, k, target, tick)
              target_unit = target.unit_number})
 end
 
+------------------------------------------------------------------------------------------------
+-- Salvo waves
+------------------------------------------------------------------------------------------------
+
+-- The Salvo's launcher tubes in its model (prototypes/flyers.lua): side, up, all 0.11 tiles behind
+-- the centre. A point of the model shows at (x cos a + y sin a, 0.707 (x sin a - y cos a - z)) from
+-- the drone's position for a facing a, where its launchers' rockets start.
+local SALVO_TUBES = {{-0.51, 0.96}, {0.51, 0.96}, {-0.35, 0.83}, {0.35, 0.83}}
+local TUBE_AHEAD = -0.11
+
+local function launch(r, target, tube)
+  local e = r.entity
+  local a = e.torso_orientation * 2 * math.pi
+  local s, c = math.sin(a), math.cos(a)
+  local side, up = SALVO_TUBES[tube][1], SALVO_TUBES[tube][2]
+  local p = e.position
+  local from = {x = p.x + side * c + TUBE_AHEAD * s, y = p.y + 0.7071 * (side * s - TUBE_AHEAD * c - up)}
+  local surface = e.surface
+  surface.create_entity
+  {
+    name = "rocket", position = from, target = target, source = e, force = e.force, speed = 0.1,
+    max_range = range(r.kind) * 1.5,
+  }
+  surface.create_entity{name = "explosion-hit", position = from}
+  surface.play_sound{path = "arc-salvo-launch", position = from}
+end
+
+-- Fire the rockets that are due.
+local function fire_shots(tick)
+  local shots = storage.rogue_shots
+  for i = #shots, 1, -1 do
+    local shot = shots[i]
+    if tick >= shot.tick then
+      table.remove(shots, i)
+      local r = storage.rogues[shot.unit]
+      if r and r.entity.valid and shot.target.valid then launch(r, shot.target, shot.tube) end
+    end
+  end
+end
+
+local function drop_shots(r)
+  local shots, unit = storage.rogue_shots, r.entity.unit_number
+  for i = #shots, 1, -1 do
+    if shots[i].unit == unit then table.remove(shots, i) end
+  end
+end
+
+local function clear_marks(r)
+  for _, mark in pairs(r.marks or {}) do
+    if mark.valid then mark.destroy() end
+  end
+  r.marks = nil
+end
+
+-- Fly to spot, where a Salvo steers itself (steer: "push", "pull" or "retreat").
+local function steer(r, spot, how)
+  local e = r.entity
+  e.autopilot_patrol_size = 0
+  e.autopilot_destination = nil
+  e.add_autopilot_destination(spot)
+  r.steer, r.dest = how, nil
+end
+
+-- A spot at distance d from target's position, on this side of it.
+local function standoff(here, target, d)
+  local p = target.position
+  local gap = math.max(dist(here, p), 0.1)
+  return {x = p.x + (here.x - p.x) / gap * d, y = p.y + (here.y - p.y) / gap * d}
+end
+
+-- A wave or a retreat is over: back to hunting its prey, or to patrolling.
+local function stand_down(r, phase, ticks, tick)
+  r.phase, r.phase_end, r.steer, r.target = phase, tick + ticks, nil, nil
+  flight.face(r.entity, nil)
+  if not r.prey then patrol.start(r) end
+end
+
+local function back_off(r, k, from, tick)
+  local w, e = k.waves, r.entity
+  drop_shots(r)
+  clear_marks(r)
+  local here, p = e.position, from.position
+  local gap = math.max(dist(here, p), 0.1)
+  steer(r, {x = here.x + (here.x - p.x) / gap * w.back, y = here.y + (here.y - p.y) / gap * w.back}, "retreat")
+  flight.face(e, from)              -- nose on the attacker: it leans back as it backs away
+  r.phase, r.phase_end, r.target = "retreat", tick + w.retreat, nil
+  r.next_wave, r.rearm = "range", tick + w.rearm
+  log_event({event = "retreat", unit = e.unit_number, kind = r.kind, tick = tick, from = from.name})
+end
+
+local function step_waves(r, k, tick, here, prey_list)
+  local w, e = k.waves, r.entity
+  if r.phase == "idle" then
+    local target = find_target(r, here, prey_list)
+    if not target then return end
+    flight.face(e, target)
+    if r.next_wave == "push" then
+      r.wave = "push"
+      aim(r, k, target, tick, w.push_aim, w.push * w.gap)
+      steer(r, standoff(here, target, w.close), "push")
+    else
+      r.wave = "range"
+      aim(r, k, target, tick)
+    end
+    return
+  end
+  local t = r.target
+  if r.steer == "push" and t and t.valid and dist(here, t.position) > w.close + 2 then
+    steer(r, standoff(here, t, w.close), "push")     -- keep after a moving target
+  end
+  if tick < r.phase_end then return end
+  if r.phase == "aim" then
+    if t and t.valid and dist(here, t.position) <= range(r.kind) + (r.wave == "push" and 12 or 2) then
+      local n = r.wave == "push" and w.push or math.random(w.range[1], w.range[2])
+      for i = 1, n do
+        table.insert(storage.rogue_shots, {unit = e.unit_number, tick = tick + (i - 1) * w.gap, target = t, tube = (i - 1) % 4 + 1})
+      end
+      r.phase, r.phase_end = "fire", tick + (n - 1) * w.gap + 10
+      r.volleys = r.volleys + 1
+      log_event({event = "fire", unit = e.unit_number, kind = r.kind, tick = tick, wave = r.wave, rockets = n})
+    else
+      r.next_wave = "range"
+      stand_down(r, "idle", 0, tick)
+    end
+  elseif r.phase == "fire" then
+    bots.fill_ammo(e, r.kind)
+    if r.wave == "range" then
+      r.next_wave = "push"
+      r.phase, r.phase_end = "cool", tick + w.pause
+    else
+      r.next_wave = "range"
+      r.phase, r.phase_end = "cool", tick + k.cool
+      if t and t.valid and dist(here, t.position) < k.keep - 2 then
+        steer(r, standoff(here, t, k.keep), "pull")   -- pull back to its distance, still facing it
+      end
+    end
+  elseif r.phase == "retreat" then
+    stand_down(r, "regroup", w.regroup, tick)
+  else                                 -- the end of a cool or a regroup
+    stand_down(r, "idle", 0, tick)
+  end
+end
+
 local function step_one(r, tick, prey_list)
   local e = r.entity
   local k = rogue.KINDS[r.kind]
   local here = e.position
   hunt(r, k, here, prey_list)
+  if k.waves then return step_waves(r, k, tick, here, prey_list) end
   if r.phase == "idle" then
     local target = find_target(r, here, prey_list)
     if target then aim(r, k, target, tick) end
@@ -386,6 +557,7 @@ function rogue.step(slice)
     end
   end
   if not next(storage.rogues) then return end
+  fire_shots(tick)
   local force = rogue.force()
   local prey = {}
   for id, r in pairs(storage.rogues) do
@@ -408,9 +580,20 @@ end
 
 function rogue.on_spider_command_completed(event)
   local r = rogue.get(event.vehicle)
-  if not r or r.prey then return end
+  if not r or r.prey or r.steer then return end
   if #event.vehicle.autopilot_destinations > 0 then return end
   patrol.start(r)
+end
+
+-- A rogue Salvo hit by an enemy backs away from it, at most once every waves.rearm ticks.
+function rogue.on_entity_damaged(event)
+  local r = rogue.get(event.entity)
+  local w = r and rogue.KINDS[r.kind].waves
+  if not w or r.phase == "retreat" or game.tick < (r.rearm or 0) then return end
+  local from = event.cause
+  if not (from and from.valid) then from = r.prey and r.prey.valid and r.prey or r.target end
+  if not (from and from.valid) or from.force == r.entity.force then return end
+  back_off(r, rogue.KINDS[r.kind], from, game.tick)
 end
 
 function rogue.on_object_destroyed(event)
@@ -430,7 +613,8 @@ function rogue.snapshot(r)
     prey = r.prey and r.prey.valid and r.prey.unit_number or nil, last_seen = r.last_seen,
     waypoints = #e.autopilot_destinations, patrol_size = e.autopilot_patrol_size,
     ammo = e.get_inventory(defines.inventory.spider_ammo).get_item_count(),
-    color = e.color,
+    color = e.color, wave = r.wave, steer = r.steer, pose = flight.pose(e), orientation = e.torso_orientation,
+    throttle = flight.throttle(e),
   }
 end
 

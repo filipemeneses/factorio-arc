@@ -1,6 +1,7 @@
 -- Orbital Bot Foundry, control stage. No on_tick handler: everything runs on events, plus timers:
--- every 10 s Skimmer ammo is topped up, every 5 ticks a sixth of the rogue bots step, and every minute
--- rogue arrivals are scheduled.
+-- every 10 s Skimmer ammo is topped up, every 5 ticks a sixth of the rogue bots step, every 3 ticks
+-- Salvos near a player puff jet vapor, every 2 ticks Salvos lean their script-drawn bodies and ease
+-- their throttle (momentum), and every minute rogue arrivals are scheduled.
 
 local bots = require("scripts.bots")
 local patrol = require("scripts.patrol")
@@ -10,6 +11,8 @@ local drop = require("scripts.drop")
 local picker = require("scripts.picker")
 local rogue = require("scripts.rogue")
 local debug = require("scripts.debug")
+local vapor = require("scripts.vapor")
+local flight = require("scripts.flight")
 
 local function init()
   bots.init()
@@ -17,6 +20,7 @@ local function init()
   drop.init()
   picker.init()
   rogue.init()
+  flight.init()
 end
 
 script.on_init(function()
@@ -57,7 +61,11 @@ end)
 script.on_nth_tick(ammo.INTERVAL, ammo.refill)
 script.on_nth_tick(rogue.STEP, rogue.on_nth_tick)
 script.on_nth_tick(rogue.SCHEDULE, rogue.schedule)
+script.on_nth_tick(vapor.INTERVAL, vapor.on_nth_tick)
+script.on_nth_tick(flight.INTERVAL, flight.on_nth_tick)
 script.on_event(defines.events.on_runtime_mod_setting_changed, rogue.on_runtime_mod_setting_changed)
+-- a rogue Salvo backs off when hit
+script.on_event(defines.events.on_entity_damaged, rogue.on_entity_damaged, {{filter = "name", name = "arc-salvo"}})
 
 script.on_event(defines.events.on_player_used_spidertron_remote, function(event)
   patrol.on_player_used_spidertron_remote(event)
