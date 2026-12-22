@@ -15,6 +15,8 @@ window on that scenario, and closes it when the scenario writes done.txt.
     python tests/run.py look [--kind salvo]    # pictures of a bot in game (the Warden unless
                                 # --kind says), standing, walking and at night, in
                                 # script-output/arc-test/look-*.png
+    python tests/run.py foundry                # the Bot foundry on a space platform beside its vanilla
+                                # peers: placement, working, pictures in script-output/arc-test/foundry-*.png
 
 --wait-click N keeps the game open up to N seconds for a step only real input can do, and the
 runner prints READY when that moment comes:
@@ -99,7 +101,7 @@ def log_errors(write):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("scenario", nargs="?", default="m1", help="m1, m2, m3, m4, m5, balance, vfx, look or waves")
+    ap.add_argument("scenario", nargs="?", default="m1", help="m1, m2, m3, m4, m5, balance, vfx, look, waves or foundry")
     ap.add_argument("--wait-click", type=int, default=0)
     ap.add_argument("--kind", default="warden", help="look: which bot to picture (skimmer, salvo or warden)")
     ap.add_argument("--timeout", type=int, default=240)

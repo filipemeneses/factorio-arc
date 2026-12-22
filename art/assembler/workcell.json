@@ -1,0 +1,78 @@
+{
+ "name": "arc-bot-assembler",
+ "spec": "assembler.yaml",
+ "loop": 64,
+ "cycle": 32,
+ "targets": [
+  "Spin"
+ ],
+ "arms": [
+  {
+   "id": "arm-w",
+   "offset": 0,
+   "pivots": {
+    "turret": -0.08,
+    "shoulder": 0.02,
+    "elbow": 0.48,
+    "wrist": 0.88,
+    "tip": 1.04
+   },
+   "dip": 38,
+   "standoff": 0.08,
+   "spots": [
+    {
+     "at": [
+      -0.08,
+      0.464,
+      -0.38
+     ],
+     "seam": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "at": [
+      -0.1,
+      0.324,
+      -0.4
+     ],
+     "seam": [
+      0.03,
+      0.06,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "rams": [],
+ "schedule": {
+  "travel": [
+   0,
+   6
+  ],
+  "plunge": [
+   6,
+   10
+  ],
+  "weld": [
+   10,
+   22
+  ],
+  "retract": [
+   22,
+   26
+  ]
+ },
+ "well": {
+  "hole": [
+   -1.47,
+   -1.46,
+   1.47,
+   1.48
+  ],
+  "depth": 1.4
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "name": "arc-command-uplink",
+ "spec": "uplink.yaml",
+ "loop": 64,
+ "well": {
+  "hole": [
+   -0.98,
+   -0.97,
+   0.98,
+   0.99
+  ],
+  "depth": 1.4
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "name": "arc-drop-bay",
+ "spec": "bay.yaml",
+ "loop": 64,
+ "well": {
+  "hole": [
+   -1.47,
+   -1.46,
+   1.47,
+   1.48
+  ],
+  "depth": 2.0
+ }
+}

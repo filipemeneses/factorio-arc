@@ -56,6 +56,6 @@ Rogue Skimmers, Salvos and Wardens, in red, land near players on planets:
 
 ## Known limits
 
-- The buildings use resized vanilla sprites for now. All three bots have their own art.
+- All buildings and bots have their own art. The buildings are sunk into the platform floor.
 - Not tested in multiplayer.
 - Debug commands for admins: `/arc-spawn`, `/arc-rogue`, `/arc-rogue-arrival`, `/arc-orbit-test` and `/arc-status`.

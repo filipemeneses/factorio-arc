@@ -1,8 +1,8 @@
 # Skimmer: the light gun drone of factorio-arc (the Wasp role in the design doc). An original
 # design, not a copy of any Arc Raiders machine: a rounded armoured shell on landing skids, four ducted
-# fans on diagonal arms, twin chin guns and an orange sensor eye. Colour rule: the big light
-# shells (fan shrouds and the body shell) take the player colour through the tint
-# mask; the mechanical parts (blades, keel, vents, arms, skids, guns, sensor) stay dark steel. Red and green
+# fans on diagonal arms, twin chin guns and an orange sensor eye. Colour rule: the body
+# shell takes the player colour through the tint mask; the rest (fan shrouds, blades, keel, vents,
+# arms, skids, guns, sensor) stays bronze-gunmetal and near-black, as on the Salvo and the Warden. Red and green
 # navigation lamps mark left and right, so its heading reads at a glance.
 #
 # Rendered as a 64-direction vehicle (car peer). In factorio-arc the sheets become the torso of a
@@ -17,9 +17,11 @@ kind: vehicle
 tiles: [2, 2]
 directions: 64
 loop: 6
-palette: {paint: steel, light: cream, accent: red, frame: iron, metal: steel}
+# the family finish (Salvo, Warden): bronze-gunmetal, near-black recesses, bare steel pins
+palette: {paint: "steel#48433b", light: cream, accent: "#7a4a30", frame: "steel#23201d", metal: steel}
 prototype: {copy: car/car}    # preview only; the real bot is a spider-vehicle
-render: {samples: 64}
+render: {samples: 64, weathering: {chips: 0.5, rust_tones: 0.1, streaks: 0.2, stains: 0.15, dust: 0.2}}
+pack: {mask_gain: 0.65}        # the player colour as clear as on the Salvo's cowl
 
 parts:
   # landing skids and the struts that carry the body
@@ -36,6 +38,11 @@ parts:
      paint: mask, smooth: 60}
   - {id: keel, type: box, on: shell.top, at: [0, -0.04], z: -0.035, size: [0.07, 0.4, 0.05], paint: "@frame",
      corner: 0.02}
+  # panel seams, a bolted collar and a hatch, so the shell reads as plates and not as an egg
+  - {id: collar, type: torus, at: [0, 0.2], z: 0.5, tilt: [90, 0], radius: 0.225, section: 0.016, segments: 0, paint: "@frame"}
+  - {id: collar-r, type: torus, at: [0, -0.24], z: 0.5, tilt: [90, 0], radius: 0.25, section: 0.016, segments: 0, paint: "@frame"}
+  - {id: cap-l, type: cylinder, on: shell.top, at: [-0.13, -0.08], z: -0.045, radius: 0.045, height: 0.03, paint: "@metal", bolts: 4}
+  - {id: cap-r, type: cylinder, on: shell.top, at: [0.13, 0.05], z: -0.045, radius: 0.045, height: 0.03, paint: "@metal", bolts: 4}
   - {id: vent-l, type: louvre, on: shell.west, at: [0, 0.15], out: -0.03, size: [0.22, 0.1], slats: 3, paint: "@frame"}
   - {id: vent-r, type: louvre, on: shell.east, at: [0, 0.15], out: -0.03, size: [0.22, 0.1], slats: 3, paint: "@frame"}
   - {id: antenna, type: cylinder, on: keel.top, at: [0, -0.14], radius: 0.012, height: 0.22, paint: "@metal"}
@@ -63,12 +70,15 @@ parts:
   - {id: arm-fr, type: beam, from: [0.15, 0.12, 0.5], to: [0.62, 0.55, 0.5], size: 0.07, paint: "@frame"}
   - {id: arm-rl, type: beam, from: [-0.15, -0.12, 0.5], to: [-0.62, -0.55, 0.5], size: 0.07, paint: "@frame"}
   - {id: arm-rr, type: beam, from: [0.15, -0.12, 0.5], to: [0.62, -0.55, 0.5], size: 0.07, paint: "@frame"}
-  - {id: fan-fl, type: fan, on: nacelle-fl.top, at: [0, 0], radius: 0.2, blades: 8, turns: 0.125, paint: mask}
-  - {id: fan-fr, type: fan, on: nacelle-fr.top, at: [0, 0], radius: 0.2, blades: 8, turns: -0.125, paint: mask}
-  - {id: fan-rl, type: fan, on: nacelle-rl.top, at: [0, 0], radius: 0.2, blades: 8, turns: -0.125, paint: mask}
-  - {id: fan-rr, type: fan, on: nacelle-rr.top, at: [0, 0], radius: 0.2, blades: 8, turns: 0.125, paint: mask}
+  - {id: fan-fl, type: fan, on: nacelle-fl.top, at: [0, 0], radius: 0.2, blades: 8, turns: 0.125, paint: "@metal"}
+  - {id: fan-fr, type: fan, on: nacelle-fr.top, at: [0, 0], radius: 0.2, blades: 8, turns: -0.125, paint: "@metal"}
+  - {id: fan-rl, type: fan, on: nacelle-rl.top, at: [0, 0], radius: 0.2, blades: 8, turns: -0.125, paint: "@metal"}
+  - {id: fan-rr, type: fan, on: nacelle-rr.top, at: [0, 0], radius: 0.2, blades: 8, turns: 0.125, paint: "@metal"}
   # straight guard rails along the outer edge of each fan pair: they protect the fans and give
   # the round silhouette the straight runs vanilla vehicles have
+  # fuel hoses from the body to the rear fans
+  - {id: hose-l, type: pipe, radius: 0.022, smooth: true, flanges: false, paint: "@accent", path: [[-0.2, -0.3, 0.5], [-0.34, -0.36, 0.58], [-0.46, -0.44, 0.52]]}
+  - {id: hose-r, type: pipe, radius: 0.022, smooth: true, flanges: false, paint: "@accent", path: [[0.2, -0.3, 0.5], [0.34, -0.36, 0.58], [0.46, -0.44, 0.52]]}
   - {id: rail-l, type: beam, from: [-0.85, 0.55, 0.49], to: [-0.85, -0.55, 0.49], size: 0.05, paint: "@frame"}
   - {id: rail-r, type: beam, from: [0.85, 0.55, 0.49], to: [0.85, -0.55, 0.49], size: 0.05, paint: "@frame"}
   - {id: nav-l, type: lamp, on: nacelle-fl.west, at: [0, 0.01], color: red, size: 0.05}

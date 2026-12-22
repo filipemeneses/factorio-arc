@@ -1,5 +1,5 @@
--- Technologies: the foundry (with the drop gear and the Skimmer wing), Missile drones (the Salvo),
--- then Heavy walkers (the Warden).
+-- Technologies: the bot assembler (with the drop gear and the Skimmer wing), Missile drones (the
+-- bot foundry and the Salvo), then Heavy walkers (the Warden).
 
 local icon = "__base__/graphics/technology/spidertron.png"
 
@@ -12,7 +12,7 @@ data:extend(
     prerequisites = {"space-platform", "space-science-pack", "rocketry"},
     effects =
     {
-      {type = "unlock-recipe", recipe = "arc-bot-foundry"},
+      {type = "unlock-recipe", recipe = "arc-bot-assembler"},
       {type = "unlock-recipe", recipe = "arc-drop-bay"},
       {type = "unlock-recipe", recipe = "arc-command-uplink"},
       {type = "unlock-recipe", recipe = "arc-skimmer-wing"},
@@ -39,6 +39,7 @@ data:extend(
     prerequisites = {"arc-orbital-bot-foundry", "explosive-rocketry", "utility-science-pack"},
     effects =
     {
+      {type = "unlock-recipe", recipe = "arc-bot-foundry"},
       {type = "unlock-recipe", recipe = "arc-salvo"},
       {type = "unlock-recipe", recipe = "arc-salvo-rebuild"},
       {type = "unlock-recipe", recipe = "arc-resupply-crate"},

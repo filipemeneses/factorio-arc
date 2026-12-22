@@ -201,7 +201,7 @@ data:extend(
   {
     type = "recipe",
     name = NAME,
-    categories = {"arc-bot-assembly"},
+    categories = {"arc-heavy-bot-assembly"},
     enabled = false,
     energy_required = 90,
     ingredients =

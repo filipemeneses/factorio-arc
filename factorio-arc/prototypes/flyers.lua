@@ -104,7 +104,7 @@ local function flyer_graphics(name, o)
     render_layer = "air-object",
   }, {{icon = art .. name .. "-icon.png", icon_size = 64}}
 end
-skimmer.graphics_set, skimmer.icons = flyer_graphics(SKIMMER, {frames = 6})
+skimmer.graphics_set, skimmer.icons = flyer_graphics(SKIMMER, {frames = 6, mask_over = true})
 skimmer.icon = nil
 skimmer.max_health = 250
 skimmer.resistances = {}
@@ -326,7 +326,7 @@ data:extend(
   {
     type = "recipe",
     name = SALVO,
-    categories = {"arc-bot-assembly"},
+    categories = {"arc-heavy-bot-assembly"},
     enabled = false,
     energy_required = 60,
     ingredients =

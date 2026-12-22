@@ -65,7 +65,7 @@ for i, p in ipairs(PARTS) do
     icons = icons,
     subgroup = "arc-bots",
     order = p.order .. "-b[rebuild]",
-    categories = {"arc-bot-assembly"},
+    categories = util.table.deepcopy(base.categories),     -- made where the bot itself is made
     enabled = false,
     energy_required = base.energy_required,
     ingredients = ingredients,

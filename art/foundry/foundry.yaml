@@ -1,0 +1,179 @@
+# Bot foundry: the platform-only factory that assembles the bots (factorio-arc's arc-bot-foundry).
+#
+# Second design, after factorio-art's docs/SPACE.md (what Space Age's platform buildings measure): the
+# machine is set INTO the deck. A shaft goes 1.2 m down through the platform; a half-built walker turns
+# on a cradle at the bottom while two robots on ledges in the shaft weld it and a laser ram fires down
+# from a gantry at deck level. Round the shaft stand low ivory castings, as on the crusher, with gaps
+# that show the dark machinery under the floor; broken plates (the rim) close the seam with the deck.
+# No plinth, no legs, no hazard paint, colour only in thin lines: copper, a few wires.
+#
+# `at` and path points are [x east, n north] in tiles; heights and sizes are metres (y metres cover
+# 0.71 y tiles). z = 0 is the deck. The camera looks north, so the shaft shows its north wall and the
+# floor north of n = -0.3; the deck hides the rest (workcell.json, `well`).
+#
+#   python art/look.py foundry             # quick picture on a mock platform
+#   python art/look.py foundry --full      # every layer, packed; then python art/install.py arc-bot-foundry
+name: arc-bot-foundry
+title: Bot foundry
+kind: building
+mask: false
+tiles: [4, 4]
+layout: tiles
+directions: 1
+loop: 64
+animation_speed: 0.25
+space: true
+palette: {paint: "steel#716c64", light: "#b5b0a4", accent: "#7a4a30", frame: "steel#3b3a38", metal: "steel#85817a", deck: "steel#33312f"}
+render: {weathering: {chips: 1.1, streaks: 0.7, stains: 0.5, dust: 0, rust_tones: 0.3}}
+prototype:
+  copy: assembling-machine/assembling-machine-3
+  crafting_categories: [crafting]
+  crafting_speed: 1
+
+assemblies:
+  cradle: {pivot: [0, 0.45], angle: 0, spin: {turns: 0.25, symmetry: 4}}
+
+parts:
+  - {id: rim, type: rim, width: 0.6, height: 0.4, paint: ["#1f2328", "#282c31", "#15181b"], cut: 0.8}
+
+  # the shaft: floor, walls, and what hangs on the wall we see
+  - {id: floor, type: box, at: [0, 0.075], z: -1.3, size: [3.1, 3.46, 0.1], paint: "#2b2e32", bevel: 0.01}
+  - {id: wall-n, type: box, at: [0, 1.36], z: -1.25, size: [3.1, 0.16, 1.3], paint: "#666a6e", bevel: 0.01}
+  - {id: wall-w, type: box, at: [-1.56, 0.075], z: -1.25, size: [0.1, 3.46, 1.25], paint: "@frame", bevel: 0.01}
+  - {id: wall-e, type: box, at: [1.56, 0.075], z: -1.25, size: [0.1, 3.46, 1.25], paint: "@frame", bevel: 0.01}
+  - {id: wall-s, type: box, at: [0, -1.18], z: -1.25, size: [3.1, 0.1, 1.2], paint: "@frame", bevel: 0.01}
+  - {id: rib-1, type: box, on: wall-n.south, at: [-1.38, 0], size: [0.14, 0.12, 1.24], paint: "@frame"}
+  - {id: rib-2, type: box, on: wall-n.south, at: [-0.62, 0], size: [0.12, 0.1, 1.24], paint: "@frame"}
+  - {id: rib-3, type: box, on: wall-n.south, at: [0.7, 0], size: [0.12, 0.1, 1.24], paint: "@frame"}
+  - {id: rib-4, type: box, on: wall-n.south, at: [1.4, 0], size: [0.14, 0.12, 1.24], paint: "@frame"}
+  - {id: gears, type: gears, on: wall-n.south, at: [0.16, 0.72], teeth: [20, 10], module: 0.026, width: 0.05, turns: 0.25, paint: "@metal"}
+  - {id: vent-w, type: louvre, on: wall-n.south, at: [-1.0, 0.62], size: [0.5, 0.42], slats: 5}
+  - {id: vent-e, type: louvre, on: wall-n.south, at: [1.05, 0.8], size: [0.46, 0.3], slats: 4}
+  - {id: down-1, type: pipe, path: [[-0.5, 1.27, 0.0], [-0.5, 1.27, -1.15]], radius: 0.045, bands: 3, flanges: false, paint: "@accent"}
+  - {id: down-2, type: pipe, path: [[-0.38, 1.27, 0.0], [-0.38, 1.27, -0.6], [-0.1, 1.27, -0.75], [-0.1, 1.27, -1.15]], radius: 0.035, flanges: false, paint: "@metal"}
+  - {id: down-3, type: pipe, path: [[0.86, 1.27, 0.0], [0.86, 1.27, -1.15]], radius: 0.05, bands: 3, flanges: false, paint: "@accent"}
+  - {id: well-lamp-w, type: lamp, on: rib-2.south, at: [0, 1.02], color: orange, size: 0.07}
+  - {id: well-lamp-e, type: lamp, on: rib-3.south, at: [0, 1.02], color: orange, size: 0.07}
+  - {id: ledge-w, type: box, at: [-1.35, 0.4], z: -0.58, size: [0.36, 0.62, 0.18], paint: "@paint", corner: 0.05}
+  - {id: ledge-e, type: box, at: [1.35, 0.4], z: -0.58, size: [0.36, 0.62, 0.18], paint: "@paint", corner: 0.05}
+  - {id: ring, type: torus, at: [0, 0.45], z: -1.2, radius: 1.04, section: 0.045, segments: 0, paint: "@metal"}
+
+  # the dark machinery under the deck, in the gaps between the castings
+  - {id: guts-w, type: guts, at: [-1.77, 0.05], size: [0.38, 4.0], z: -0.5, height: 0.45, density: 1.9, seed: 3, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-e, type: guts, at: [1.77, 0.05], size: [0.38, 4.0], z: -0.5, height: 0.45, density: 1.9, seed: 5, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-s, type: guts, at: [0, -1.58], size: [3.9, 1.05], z: -0.45, height: 0.45, density: 1.9, seed: 8, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-n, type: guts, at: [0, 1.7], size: [3.9, 0.72], z: -0.4, height: 0.5, density: 1.9, seed: 11, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+
+  # the ivory frame, south: two unlike castings, a dark gearbox with the fans between them
+  - {id: front-w, type: housing, at: [-1.4, -1.53], z: -0.3, size: [1.02, 1.05, 0.56], corner: 0.4, corner_style: chamfer, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light", panels: false}
+  - {id: front-e, type: housing, at: [1.5, -1.58], z: -0.3, size: [0.84, 1.0, 0.5], corner: 0.3, corner_style: round, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: gearbox, type: housing, at: [0.1, -1.6], z: -0.35, size: [1.7, 0.82, 0.56], corner: 0.12, corner_style: chamfer, batter: 0.05, roof: flat, paint: "@frame", roof_paint: "@frame"}
+  - {id: fan-w, type: fan, on: gearbox.top, at: [-0.42, 0.02], radius: 0.27, blades: 6, turns: 1}
+  - {id: fan-e, type: fan, on: gearbox.top, at: [0.2, 0.02], radius: 0.27, blades: 6, turns: 1}
+  - {id: gear-plate, type: box, on: gearbox.top, at: [0.64, 0.04], size: [0.3, 0.52, 0.06], paint: "@light", corner: 0.05, bevel: 0.015}
+  - {id: front-vent, type: louvre, on: front-w.south, at: [0.0, 0.24], size: [0.5, 0.24], slats: 3}
+  - {id: front-box, type: housing, on: front-w.top, at: [-0.16, 0.12], size: [0.44, 0.42, 0.17], corner: 0.06, batter: 0.03, rot: 6, roof: lip, paint: "@paint", roof_paint: "@paint"}
+  - {id: status, type: lamp, on: front-e.south, at: [0.12, 0.28], color: green, size: 0.1}
+  - {id: hatch-e, type: cylinder, on: front-e.top, at: [0.0, 0.08], radius: 0.2, height: 0.05, paint: "@metal", bolts: 8}
+  - {id: lip-s1, type: box, at: [-0.52, -1.14], z: -0.1, size: [0.9, 0.17, 0.24], rot: 1.5, paint: "@light", corner: 0.03, bevel: 0.02}
+  - {id: lip-s2, type: box, at: [0.62, -1.13], z: -0.12, size: [1.05, 0.15, 0.22], rot: -1, paint: "@metal", corner: 0.03, bevel: 0.02}
+
+  # west: a long drum under two cowl plates; east: castings of unlike height with a hose between
+  - {id: drum-w, type: cylinder, at: [-1.75, 0.1], z: -0.12, axis: y, radius: 0.19, height: 2.5, paint: "@frame", bands: 5}
+  - {id: cowl-w1, type: cowl, at: [-1.75, 0.68], z: 0.07, facets: 4, thickness: 0.06, rivets: 0.15, rows: [[0.06, 0.2, 60, 160], [0, 0.23, 40, 175], [-0.72, 0.23, 40, 175], [-0.82, 0.2, 60, 160]]}
+  - {id: cowl-w2, type: cowl, at: [-1.75, -0.28], z: 0.07, facets: 4, thickness: 0.06, rivets: 0.15, rows: [[0.06, 0.2, 50, 150], [0, 0.23, 25, 170], [-0.5, 0.23, 25, 170], [-0.6, 0.2, 50, 130]]}
+  - {id: side-e1, type: housing, at: [1.77, 0.78], z: -0.3, size: [0.42, 0.95, 0.68], corner: 0.1, corner_style: chamfer, batter: 0.05, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: side-e2, type: housing, at: [1.78, -0.62], z: -0.3, size: [0.4, 0.8, 0.5], corner: 0.1, corner_style: chamfer, batter: 0.05, rot: -2, roof: lip, paint: "@paint", roof_paint: "@light"}
+  - {id: hose-e, type: bellows, radius: 0.12, smooth: true, paint: "@accent", path: [[1.76, 0.4, 0.16], [1.82, 0.14, 0.26], [1.8, -0.14, 0.24], [1.77, -0.36, 0.1]]}
+
+  # north, the tall side: a hopper of parts and its belt, a cowled drum, a light casting with the radar gone
+  - {id: back-w, type: housing, at: [-1.42, 1.68], z: -0.3, size: [1.02, 0.8, 0.86], corner: 0.16, corner_style: chamfer, batter: 0.08, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: hopper, type: hopper, on: back-w.top, at: [0.06, 0], top: [0.6, 0.56], bottom: [0.3, 0.3], height: 0.3, legs: 0, load: bare_steel, fill: 0.6, chunks: 110, paint: "@frame"}
+  - {id: belt, type: conveyor, at: [-0.42, 1.68], z: 0.36, length: 1.0, width: 0.3, height: 0.2, spacing: 0.1667, load: bare_steel, paint: "@frame"}
+  - {id: belt-foot, type: box, at: [-0.42, 1.68], z: -0.3, size: [0.8, 0.3, 0.66], paint: "@frame"}
+  - {id: feeder, type: housing, at: [0.24, 1.66], z: -0.3, size: [0.46, 0.66, 0.98], corner: 0.08, batter: 0.04, roof: lip, paint: "@paint", roof_paint: "@paint"}
+  - {id: drum-n, type: cylinder, at: [0.94, 1.72], z: 0.08, axis: x, radius: 0.27, height: 1.0, paint: "@frame", bands: 3, rims: true}
+  - {id: cowl-n, type: cowl, at: [0.62, 1.72], z: 0.35, rot: 90, facets: 4, thickness: 0.07, rivets: 0.15, rows: [[0.08, 0.3, 30, 130], [0, 0.32, 10, 150], [-0.5, 0.32, 10, 150], [-0.6, 0.3, 40, 120]]}
+  - {id: back-e, type: housing, at: [1.68, 1.66], z: -0.3, size: [0.56, 0.84, 1.12], corner: 0.24, corner_style: round, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: back-cap, type: lathe, on: back-e.top, at: [0, 0], paint: "@metal", segments: 28, profile: [[0.17, 0], [0.18, 0.08], [0.14, 0.18], [0.06, 0.23], [0, 0.24]]}
+  - {id: coolant, type: bellows, radius: 0.1, smooth: true, paint: "@accent", path: [[0.4, 1.56, 0.5], [0.56, 1.44, 0.62], [0.9, 1.4, 0.5], [1.16, 1.42, 0.24]]}
+  - {id: wire-b, type: pipe, radius: 0.022, smooth: true, flanges: false, paint: "#3157b0", path: [[-1.0, 1.48, 0.36], [-0.7, 1.42, 0.24], [-0.3, 1.41, 0.2], [0.06, 1.46, 0.3]]}
+  - {id: wire-r, type: pipe, radius: 0.022, smooth: true, flanges: false, paint: "#9a2f2b", path: [[-1.0, 1.46, 0.3], [-0.66, 1.38, 0.16], [-0.26, 1.37, 0.12], [0.06, 1.44, 0.22]]}
+  - {id: wire-g, type: pipe, radius: 0.022, smooth: true, flanges: false, paint: "#3c7d38", path: [[1.6, -1.2, 0.2], [1.62, -1.0, 0.3], [1.68, -0.88, 0.2]]}
+
+  # plates that tie the castings into one frame round the shaft, and tubes that break its outline
+  - {id: coam-w1, type: box, at: [-1.51, 0.62], z: -0.12, size: [0.16, 1.15, 0.26], paint: "@light", corner: 0.03, bevel: 0.02}
+  - {id: coam-w2, type: box, at: [-1.5, -0.42], z: -0.12, size: [0.14, 1.3, 0.2], rot: 1, paint: "@paint", corner: 0.03, bevel: 0.02}
+  - {id: coam-e1, type: box, at: [1.51, 0.1], z: -0.12, size: [0.14, 2.6, 0.22], rot: -0.6, paint: "@light", corner: 0.03, bevel: 0.02}
+  - {id: coam-n, type: box, at: [-0.5, 1.4], z: -0.08, size: [1.9, 0.16, 0.2], paint: "@light", corner: 0.03, bevel: 0.02}
+  - {id: coam-n2, type: box, at: [1.0, 1.4], z: -0.08, size: [0.9, 0.16, 0.26], rot: 1.5, paint: "@paint", corner: 0.03, bevel: 0.02}
+  - {id: knee-w, type: housing, at: [-1.66, -0.98], z: -0.2, size: [0.5, 0.5, 0.5], corner: 0.14, corner_style: chamfer, batter: 0.05, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: tube-w, type: bellows, radius: 0.075, smooth: true, paint: "@accent", path: [[-1.88, 1.4, 0.3], [-1.93, 1.12, 0.42], [-1.9, 0.86, 0.3], [-1.8, 0.7, 0.16]]}
+  - {id: tube-w2, type: pipe, radius: 0.05, smooth: true, bands: 3, flanges: false, paint: "@accent", path: [[-1.86, -0.5, 0.1], [-1.95, -0.78, 0.2], [-1.92, -1.1, 0.2], [-1.82, -1.3, 0.1]]}
+  - {id: tube-s, type: pipe, radius: 0.06, smooth: true, bands: 4, flanges: false, paint: "@accent", path: [[-0.98, -1.7, 0.0], [-0.8, -1.88, 0.06], [-0.4, -1.92, 0.06], [0.3, -1.9, 0.08], [0.9, -1.92, 0.06], [1.12, -1.8, 0.0]]}
+  - {id: valve-s, type: cylinder, at: [0.9, -1.32], z: -0.2, radius: 0.13, height: 0.5, paint: "@metal", bands: 2, bolts: 6}
+  - {id: plate-s, type: box, at: [-0.14, -1.93], z: -0.16, size: [0.7, 0.1, 0.26], rot: 1, paint: "@light", corner: 0.03, bevel: 0.02}
+  - {id: well-ladder, type: ladder, on: wall-n.south, at: [-1.2, 0.02], height: 0.6, width: 0.22}
+
+  # the cradle and the half-built walker on it, four-fold symmetric
+  - {id: table, type: cylinder, assembly: cradle, at: [0, 0.45], z: -1.2, radius: 0.98, height: 0.07, paint: "steel#5a5855", bolts: 12}
+  - {id: shell, type: box, assembly: cradle, at: [0, 0.45], z: -0.81, size: [0.88, 0.88, 0.32], paint: "#b3a27f", corner: 0.22, bevel: 0.06}
+  - {id: strap-x, type: box, assembly: cradle, at: [0, 0.45], z: -0.82, size: [0.92, 0.11, 0.345], paint: "@frame", bevel: 0.015, corner: 0.03}
+  - {id: strap-y, type: box, assembly: cradle, at: [0, 0.45], z: -0.82, size: [0.11, 0.92, 0.345], paint: "@frame", bevel: 0.015, corner: 0.03}
+  - {id: belly, type: cylinder, assembly: cradle, at: [0, 0.45], z: -1.13, radius: 0.16, height: 0.33, paint: "@frame"}
+  - {id: hatch, type: cylinder, assembly: cradle, on: shell.top, radius: 0.19, height: 0.07, paint: "@frame", bolts: 8}
+  - {id: hatch-cap, type: cylinder, assembly: cradle, on: hatch.top, radius: 0.1, height: 0.04, paint: bare_steel}
+  - {id: hip-ne, type: cylinder, assembly: cradle, at: [0.36, 0.705], z: -0.67, radius: 0.09, height: 0.15, paint: "@frame"}
+  - {id: hip-nw, type: cylinder, assembly: cradle, at: [-0.36, 0.705], z: -0.67, radius: 0.09, height: 0.15, paint: "@frame"}
+  - {id: hip-se, type: cylinder, assembly: cradle, at: [0.36, 0.195], z: -0.67, radius: 0.09, height: 0.15, paint: "@frame"}
+  - {id: hip-sw, type: cylinder, assembly: cradle, at: [-0.36, 0.195], z: -0.67, radius: 0.09, height: 0.15, paint: "@frame"}
+  - {id: thigh-ne, type: beam, assembly: cradle, from: [0.36, 0.705, -0.59], to: [0.6, 0.874, -0.33], size: 0.12, paint: "#b3a27f"}
+  - {id: thigh-nw, type: beam, assembly: cradle, from: [-0.36, 0.705, -0.59], to: [-0.6, 0.874, -0.33], size: 0.12, paint: "#b3a27f"}
+  - {id: thigh-se, type: beam, assembly: cradle, from: [0.36, 0.195, -0.59], to: [0.6, 0.026, -0.33], size: 0.12, paint: "#b3a27f"}
+  - {id: thigh-sw, type: beam, assembly: cradle, from: [-0.36, 0.195, -0.59], to: [-0.6, 0.026, -0.33], size: 0.12, paint: "#b3a27f"}
+  - {id: knee-ne, type: cylinder, assembly: cradle, at: [0.6, 0.874], z: -0.4, radius: 0.085, height: 0.14, paint: "@metal"}
+  - {id: knee-nw, type: cylinder, assembly: cradle, at: [-0.6, 0.874], z: -0.4, radius: 0.085, height: 0.14, paint: "@metal"}
+  - {id: knee-se, type: cylinder, assembly: cradle, at: [0.6, 0.026], z: -0.4, radius: 0.085, height: 0.14, paint: "@metal"}
+  - {id: knee-sw, type: cylinder, assembly: cradle, at: [-0.6, 0.026], z: -0.4, radius: 0.085, height: 0.14, paint: "@metal"}
+  - {id: shin-ne, type: beam, assembly: cradle, from: [0.6, 0.874, -0.35], to: [0.66, 0.917, -1.09], size: 0.1, paint: "#b3a27f"}
+  - {id: shin-nw, type: beam, assembly: cradle, from: [-0.6, 0.874, -0.35], to: [-0.66, 0.917, -1.09], size: 0.1, paint: "#b3a27f"}
+  - {id: shin-se, type: beam, assembly: cradle, from: [0.6, 0.026, -0.35], to: [0.66, -0.017, -1.09], size: 0.1, paint: "#b3a27f"}
+  - {id: shin-sw, type: beam, assembly: cradle, from: [-0.6, 0.026, -0.35], to: [-0.66, -0.017, -1.09], size: 0.1, paint: "#b3a27f"}
+  - {id: foot-ne, type: box, assembly: cradle, at: [0.66, 0.917], z: -1.13, size: [0.2, 0.2, 0.06], rot: 45, paint: "@frame", corner: 0.03}
+  - {id: foot-nw, type: box, assembly: cradle, at: [-0.66, 0.917], z: -1.13, size: [0.2, 0.2, 0.06], rot: 45, paint: "@frame", corner: 0.03}
+  - {id: foot-se, type: box, assembly: cradle, at: [0.66, -0.017], z: -1.13, size: [0.2, 0.2, 0.06], rot: 45, paint: "@frame", corner: 0.03}
+  - {id: foot-sw, type: box, assembly: cradle, at: [-0.66, -0.017], z: -1.13, size: [0.2, 0.2, 0.06], rot: 45, paint: "@frame", corner: 0.03}
+
+  # the gantry at deck level: two rails across the shaft, a trolley, and the laser ram aimed at the walker
+  - {id: rail-s, type: cylinder, at: [0, 1.1], z: 0.16, axis: x, radius: 0.075, height: 3.3, bands: 4, rims: true, paint: "@metal"}
+  - {id: rail-n, type: cylinder, at: [0, 1.29], z: 0.16, axis: x, radius: 0.075, height: 3.3, bands: 4, rims: true, paint: "@metal"}
+  - {id: rail-foot-w, type: housing, at: [-1.55, 1.2], z: -0.2, size: [0.34, 0.5, 0.56], corner: 0.06, batter: 0.03, roof: lip, paint: "@paint", roof_paint: "@paint"}
+  - {id: rail-foot-e, type: housing, at: [1.55, 1.2], z: -0.2, size: [0.34, 0.5, 0.56], corner: 0.06, batter: 0.03, roof: lip, paint: "@paint", roof_paint: "@paint"}
+  - {id: trolley, type: box, at: [0, 1.21], z: 0.07, size: [0.52, 0.46, 0.36], paint: "@frame", corner: 0.06}
+  - {id: trolley-cap, type: box, on: trolley.top, size: [0.38, 0.32, 0.06], paint: "@light", bevel: 0.015, corner: 0.04}
+  - {id: ram-c, type: piston, at: [0, 1.07], z: 0.07, tilt: [61.8, 180], radius: 0.07, length: 0.2, stroke: 0.1, cycles: 2, phase: 0, paint: "@accent"}
+
+  # two welding robots on ledges in the shaft, modelled standing straight up (their rest pose):
+  # art/workcell.py hinges them at the turret, shoulder, elbow and wrist and poses them every frame
+  - {id: arm-w-base, type: cylinder, at: [-1.32, 0.4], z: -0.4, radius: 0.17, height: 0.08, paint: "@frame", bolts: 6}
+  - {id: arm-w-turret, type: cylinder, at: [-1.32, 0.4], z: -0.32, radius: 0.13, height: 0.11, paint: "@paint", bands: 1}
+  - {id: arm-w-shoulder, type: cylinder, at: [-1.32, 0.4], z: -0.23, axis: y, radius: 0.1, height: 0.24, paint: "@frame", rims: true}
+  - {id: arm-w-shoulder-upper, type: box, at: [-1.32, 0.4], z: -0.13, size: [0.13, 0.11, 0.6], paint: "#8a5530", corner: 0.04, bevel: 0.02}
+  - {id: arm-w-shoulder-ram, type: cylinder, at: [-1.41, 0.4], z: -0.07, radius: 0.025, height: 0.42, paint: bare_steel}
+  - {id: arm-w-elbow, type: cylinder, at: [-1.32, 0.4], z: 0.39, axis: y, radius: 0.08, height: 0.2, paint: "@frame", bolts: 4}
+  - {id: arm-w-elbow-fore, type: box, at: [-1.32, 0.4], z: 0.47, size: [0.1, 0.09, 0.5], paint: "#8a5530", corner: 0.03, bevel: 0.015}
+  - {id: arm-w-elbow-motor, type: cylinder, at: [-1.32, 0.4], z: 0.53, radius: 0.055, height: 0.12, paint: "@frame", bands: 1}
+  - {id: arm-w-wrist, type: cylinder, at: [-1.32, 0.4], z: 0.93, axis: y, radius: 0.06, height: 0.14, paint: "@frame"}
+  - {id: arm-w-wrist-torch, type: cylinder, at: [-1.32, 0.4], z: 0.99, radius: 0.04, height: 0.15, paint: copper, bands: 2, band_paint: "@frame"}
+  - {id: arm-w-wrist-nozzle, type: cylinder, at: [-1.32, 0.4], z: 1.14, radius: 0.022, top_radius: 0.012, height: 0.05, paint: bare_steel}
+  - {id: arm-e-base, type: cylinder, at: [1.32, 0.4], z: -0.4, radius: 0.17, height: 0.08, paint: "@frame", bolts: 6}
+  - {id: arm-e-turret, type: cylinder, at: [1.32, 0.4], z: -0.32, radius: 0.13, height: 0.11, paint: "@paint", bands: 1}
+  - {id: arm-e-shoulder, type: cylinder, at: [1.32, 0.4], z: -0.23, axis: y, radius: 0.1, height: 0.24, paint: "@frame", rims: true}
+  - {id: arm-e-shoulder-upper, type: box, at: [1.32, 0.4], z: -0.13, size: [0.13, 0.11, 0.6], paint: "#8a5530", corner: 0.04, bevel: 0.02}
+  - {id: arm-e-shoulder-ram, type: cylinder, at: [1.41, 0.4], z: -0.07, radius: 0.025, height: 0.42, paint: bare_steel}
+  - {id: arm-e-elbow, type: cylinder, at: [1.32, 0.4], z: 0.39, axis: y, radius: 0.08, height: 0.2, paint: "@frame", bolts: 4}
+  - {id: arm-e-elbow-fore, type: box, at: [1.32, 0.4], z: 0.47, size: [0.1, 0.09, 0.5], paint: "#8a5530", corner: 0.03, bevel: 0.015}
+  - {id: arm-e-elbow-motor, type: cylinder, at: [1.32, 0.4], z: 0.53, radius: 0.055, height: 0.12, paint: "@frame", bands: 1}
+  - {id: arm-e-wrist, type: cylinder, at: [1.32, 0.4], z: 0.93, axis: y, radius: 0.06, height: 0.14, paint: "@frame"}
+  - {id: arm-e-wrist-torch, type: cylinder, at: [1.32, 0.4], z: 0.99, radius: 0.04, height: 0.15, paint: copper, bands: 2, band_paint: "@frame"}
+  - {id: arm-e-wrist-nozzle, type: cylinder, at: [1.32, 0.4], z: 1.14, radius: 0.022, top_radius: 0.012, height: 0.05, paint: bare_steel}

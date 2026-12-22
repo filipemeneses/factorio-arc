@@ -1,0 +1,80 @@
+# Drop bay: where bots wait for an orbital drop (factorio-arc's arc-drop-bay). A launch tube goes 1.9 m down
+# through the deck with a drop pod clamped in it, nose up, between two blast doors slid half open; low
+# ivory castings, a door drive and hoses round it. Sunk into the deck as the Bot foundry is.
+#   python art/look.py bay [--full]; then python art/install.py arc-drop-bay
+name: arc-drop-bay
+title: Drop bay
+kind: building
+mask: false
+tiles: [3, 3]
+layout: tiles
+directions: 1
+loop: 64
+animation_speed: 0.25
+space: true
+palette: {paint: "steel#716c64", light: "#b5b0a4", accent: "#7a4a30", frame: "steel#3b3a38", metal: "steel#85817a", deck: "steel#33312f"}
+render: {weathering: {chips: 1.1, streaks: 0.7, stains: 0.5, dust: 0, rust_tones: 0.3}}
+prototype:
+  copy: assembling-machine/assembling-machine-3
+  crafting_categories: [crafting]
+  crafting_speed: 1
+
+parts:
+  - {id: rim, type: rim, width: 0.6, height: 0.4, paint: ["#1f2328", "#282c31", "#15181b"], cut: 0.8}
+  # the tube, its rings and the pod in it
+  - {id: tube, type: annulus, at: [0, 0.02], z: -1.9, radius: 1.3, inner: 1.2, height: 1.92, paint: "#5b5f63"}
+  - {id: tube-ring-1, type: torus, at: [0, 0.02], z: -0.62, radius: 1.17, section: 0.045, segments: 0, paint: "@metal"}
+  - {id: tube-ring-2, type: torus, at: [0, 0.02], z: -1.15, radius: 1.17, section: 0.045, segments: 0, paint: "@metal"}
+  - {id: rail-1, type: box, at: [-0.46, 0.76], z: -1.9, size: [0.12, 0.12, 1.85], rot: 22, paint: "@frame"}
+  - {id: rail-2, type: box, at: [0.46, 0.76], z: -1.9, size: [0.12, 0.12, 1.85], rot: -22, paint: "@frame"}
+  - {id: tube-lamp-1, type: lamp, at: [-0.2, 0.8], z: -0.36, color: orange, size: 0.08}
+  - {id: tube-lamp-2, type: lamp, at: [0.2, 0.8], z: -0.36, color: orange, size: 0.08}
+  - {id: pod, type: lathe, at: [0, 0.1], z: -1.7, paint: "#c4bfb2", segments: 10, profile: [[0.5, 0], [0.62, 0.15], [0.64, 0.95], [0.6, 1.3], [0.46, 1.56], [0.26, 1.7], [0.2, 1.74], [0, 1.74]]}
+  - {id: pod-belt, type: torus, at: [0, 0.1], z: -0.74, radius: 0.645, section: 0.04, segments: 0, paint: "@frame"}
+  - {id: pod-collar, type: torus, at: [0, 0.1], z: -0.44, radius: 0.61, section: 0.035, segments: 0, paint: "@accent"}
+  - {id: pod-cap, type: cylinder, at: [0, 0.1], z: -0.06, radius: 0.17, height: 0.08, paint: "@metal", bolts: 6}
+  - {id: pod-fin-n, type: box, at: [0, 0.48], z: -0.95, size: [0.07, 0.2, 0.6], paint: "@frame", bevel: 0.015}
+  - {id: pod-strap-1, type: beam, from: [-0.43, 0.400, -0.4], to: [-0.17, 0.220, 0.02], size: 0.07, paint: "@accent"}
+  - {id: pod-strap-2, type: beam, from: [0.43, 0.400, -0.4], to: [0.17, 0.220, 0.02], size: 0.07, paint: "@accent"}
+  - {id: pod-strap-3, type: beam, from: [-0.43, -0.200, -0.4], to: [-0.17, -0.020, 0.02], size: 0.07, paint: "@accent"}
+  - {id: pod-strap-4, type: beam, from: [0.43, -0.200, -0.4], to: [0.17, -0.020, 0.02], size: 0.07, paint: "@accent"}
+  - {id: clamp-w, type: piston, at: [-1.12, 0.1], z: -0.5, tilt: [0, 90], radius: 0.07, length: 0.36, stroke: 0.02, cycles: 1, paint: "@metal"}
+  - {id: clamp-e, type: piston, at: [1.12, 0.1], z: -0.5, tilt: [0, -90], radius: 0.07, length: 0.36, stroke: 0.02, cycles: 1, phase: 0.5, paint: "@metal"}
+
+  - {id: guts-w, type: guts, at: [-1.33, 0.05], size: [0.3, 3.7], z: -0.4, height: 0.4, density: 1.7, seed: 4, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-e, type: guts, at: [1.33, 0.05], size: [0.3, 3.7], z: -0.4, height: 0.4, density: 1.7, seed: 7, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-s, type: guts, at: [0, -1.22], size: [2.9, 0.7], z: -0.4, height: 0.42, density: 1.7, seed: 12, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+  - {id: guts-n, type: guts, at: [0, 1.24], size: [2.9, 0.66], z: -0.35, height: 0.42, density: 1.7, seed: 17, dark: true, ragged: 0, copper_share: 0.2, copper: "#6a3c26", paint: ["steel#39393a", "steel#4a4948", "steel#2c2c2d", "steel#5f5d59"], wires: ["#2f4f9e", "#36703a", "#8a302c"]}
+
+  # the blast doors: two armoured leaves slid half open on their rails
+  - {id: door-w, type: box, at: [-1.02, 0.02], z: 0.02, size: [0.6, 1.7, 0.12], paint: "@light", corner: 0.12, bevel: 0.025}
+  - {id: door-e, type: box, at: [1.02, 0.02], z: 0.02, size: [0.6, 1.7, 0.12], paint: "@light", corner: 0.12, bevel: 0.025}
+  - {id: door-w-lip, type: box, at: [-0.74, 0.02], z: 0.0, size: [0.09, 1.6, 0.17], paint: "@metal", corner: 0.02}
+  - {id: door-e-lip, type: box, at: [0.74, 0.02], z: 0.0, size: [0.09, 1.6, 0.17], paint: "@metal", corner: 0.02}
+  - {id: door-w-rib1, type: box, on: door-w.top, at: [-0.04, 0.42], size: [0.42, 0.12, 0.06], paint: "@paint", corner: 0.03}
+  - {id: door-w-rib2, type: box, on: door-w.top, at: [-0.04, -0.42], size: [0.42, 0.12, 0.06], paint: "@paint", corner: 0.03}
+  - {id: door-e-rib1, type: box, on: door-e.top, at: [0.04, 0.42], size: [0.42, 0.12, 0.06], paint: "@paint", corner: 0.03}
+  - {id: door-e-rib2, type: box, on: door-e.top, at: [0.04, -0.42], size: [0.42, 0.12, 0.06], paint: "@paint", corner: 0.03}
+  - {id: door-e-box, type: housing, on: door-e.top, at: [0.06, 0.02], size: [0.28, 0.4, 0.14], corner: 0.05, batter: 0.02, roof: lip, paint: "@frame", roof_paint: "@frame"}
+  - {id: track-s, type: cylinder, at: [0, -0.8], z: 0.0, axis: x, radius: 0.07, height: 2.6, paint: "@metal", bands: 5, rims: true}
+  - {id: track-n, type: cylinder, at: [0, 0.84], z: 0.0, axis: x, radius: 0.07, height: 2.6, paint: "@metal", bands: 5, rims: true}
+
+  # castings and the door drive
+  - {id: front-w, type: housing, at: [-0.98, -1.18], z: -0.25, size: [0.94, 0.78, 0.6], corner: 0.34, corner_style: chamfer, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light", panels: false}
+  - {id: front-e, type: housing, at: [1.1, -1.2], z: -0.25, size: [0.66, 0.72, 0.5], corner: 0.24, corner_style: round, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: motor, type: motor, at: [0.2, -1.2], z: 0.0, radius: 0.2, length: 0.8, paint: "@frame"}
+  - {id: motor-bed, type: box, at: [0.2, -1.2], z: -0.3, size: [0.9, 0.5, 0.3], paint: "@frame", corner: 0.04}
+  - {id: front-hatch, type: cylinder, on: front-w.top, at: [0.02, 0], radius: 0.2, height: 0.05, paint: "@metal", bolts: 8}
+  - {id: status, type: lamp, on: front-e.south, at: [0.04, 0.26], color: green, size: 0.09}
+  - {id: hose-s, type: bellows, radius: 0.075, smooth: true, paint: "@accent", path: [[-0.56, -1.1, 0.2], [-0.4, -1.0, 0.3], [-0.24, -1.06, 0.3], [-0.12, -1.16, 0.2]]}
+  - {id: tube-s, type: pipe, radius: 0.05, smooth: true, bands: 3, flanges: false, paint: "@accent", path: [[-0.6, -1.36, 0.0], [-0.4, -1.45, 0.05], [0.2, -1.46, 0.06], [0.7, -1.44, 0.05], [0.84, -1.34, 0.0]]}
+  - {id: back-w, type: housing, at: [-1.02, 1.22], z: -0.25, size: [0.84, 0.68, 0.8], corner: 0.12, corner_style: chamfer, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: back-e, type: housing, at: [0.92, 1.24], z: -0.25, size: [1.02, 0.6, 0.64], corner: 0.18, corner_style: chamfer, batter: 0.07, roof: lip, paint: "@light", roof_paint: "@light"}
+  - {id: tank-n, type: lathe, at: [-0.2, 1.26], z: -0.2, tilt: [2, 3], paint: "@paint", segments: 36, profile: [[0.27, 0], [0.29, 0.12], [0.29, 0.6], [0.22, 0.75], [0.1, 0.82], [0, 0.83]]}
+  - {id: tank-strap, type: torus, at: [-0.2, 1.26], z: 0.12, tilt: [2, 3], radius: 0.295, section: 0.025, segments: 0, paint: "@metal"}
+  - {id: back-vent, type: louvre, on: back-w.south, at: [0, 0.4], size: [0.44, 0.24], slats: 3}
+  - {id: back-plate, type: box, on: back-e.top, at: [-0.12, 0], size: [0.5, 0.32, 0.06], rot: 3, paint: "@paint", corner: 0.05, bevel: 0.015}
+  - {id: hose-n, type: bellows, radius: 0.09, smooth: true, paint: "@accent", path: [[-0.02, 1.16, 0.4], [0.14, 1.04, 0.46], [0.34, 1.06, 0.36], [0.46, 1.16, 0.18]]}
+  - {id: side-e, type: pipe, radius: 0.06, smooth: true, bands: 3, flanges: false, paint: "@accent", path: [[1.3, 1.0, 0.2], [1.46, 0.8, 0.26], [1.47, 0.2, 0.2], [1.46, -0.5, 0.2], [1.3, -0.9, 0.1]]}
+  - {id: wire-b, type: pipe, radius: 0.02, smooth: true, flanges: false, paint: "#3157b0", path: [[-0.62, 1.08, 0.3], [-0.5, 0.98, 0.2], [-0.2, 0.95, 0.16], [0.4, 1.0, 0.2]]}
+  - {id: wire-g, type: pipe, radius: 0.02, smooth: true, flanges: false, paint: "#3c7d38", path: [[0.56, -1.12, 0.24], [0.68, -1.0, 0.34], [0.82, -1.04, 0.28], [0.94, -1.1, 0.2]]}

@@ -1,0 +1,119 @@
+{
+ "name": "arc-bot-foundry",
+ "spec": "foundry.yaml",
+ "loop": 64,
+ "cycle": 32,
+ "targets": [
+  "Spin"
+ ],
+ "arms": [
+  {
+   "id": "arm-w",
+   "offset": 0,
+   "pivots": {
+    "turret": -0.32,
+    "shoulder": -0.13,
+    "elbow": 0.47,
+    "wrist": 0.99,
+    "tip": 1.19
+   },
+   "dip": 42,
+   "standoff": 0.1,
+   "spots": [
+    {
+     "at": [
+      -0.3,
+      0.55,
+      -0.49
+     ],
+     "seam": [
+      0,
+      0.12,
+      0
+     ]
+    },
+    {
+     "at": [
+      -0.4,
+      0.31,
+      -0.61
+     ],
+     "seam": [
+      0,
+      0.1,
+      -0.04
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arm-e",
+   "offset": 16,
+   "pivots": {
+    "turret": -0.32,
+    "shoulder": -0.13,
+    "elbow": 0.47,
+    "wrist": 0.99,
+    "tip": 1.19
+   },
+   "dip": 42,
+   "standoff": 0.1,
+   "spots": [
+    {
+     "at": [
+      0.3,
+      0.35,
+      -0.49
+     ],
+     "seam": [
+      0,
+      -0.12,
+      0
+     ]
+    },
+    {
+     "at": [
+      0.4,
+      0.59,
+      -0.61
+     ],
+     "seam": [
+      0,
+      -0.1,
+      -0.04
+     ]
+    }
+   ]
+  }
+ ],
+ "rams": [
+  "ram-c"
+ ],
+ "schedule": {
+  "travel": [
+   0,
+   6
+  ],
+  "plunge": [
+   6,
+   10
+  ],
+  "weld": [
+   10,
+   22
+  ],
+  "retract": [
+   22,
+   26
+  ]
+ },
+ "well": {
+  "hole": [
+   -1.96,
+   -1.95,
+   1.96,
+   1.98
+  ],
+  "depth": 2.0
+ }
+}

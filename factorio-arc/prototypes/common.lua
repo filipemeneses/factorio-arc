@@ -10,21 +10,37 @@ ARC.platform_only =
   {property = "gravity", min = 0, max = 0},
 }
 
--- Scale every sprite below t by k and move its shift to match. Used to draw a vanilla
--- 3x3 machine at another size as placeholder art.
-function ARC.rescale_sprites(t, k)
-  if type(t) ~= "table" then return end
-  if (t.filename or t.filenames) and (t.width or t.size) then
-    t.scale = (t.scale or 1) * k
-    if t.shift then
-      local x = t.shift.x or t.shift[1]
-      local y = t.shift.y or t.shift[2]
-      t.shift = {x * k, y * k}
-    end
+-- The working sound of a machine with welding arms and laser rams (the bot foundry and assembler):
+-- `main` loops while it works, and the Electromagnetic plant's own arm and weld sounds play on the
+-- frames where art/workcell.py moved its arms and fired its lasers. `timeline` is the table
+-- workcell.py wrote beside the machine's sprites; `volume` scales the accents (a smaller machine
+-- plays them softer).
+function ARC.workcell_sound(main, timeline, volume)
+  require("__core__/lualib/sound-util")
+  local emp = "__space-age__/sound/entity/electromagnetic-plant/"
+  local function one(file, v) return {filename = emp .. file .. ".ogg", volume = v * volume, audible_distance_modifier = 0.4} end
+  local by_event =
+  {
+    move = function() return one("emp-arm-extend", 0.35) end,      -- servos: the arm sets off
+    stop = function() return one("emp-arm-stop", 0.4) end,         -- it comes to rest on its spot
+    weld = function() return one("emp-arm-weld", 0.5) end,         -- the torch's beam sizzles on
+    retract = function() return one("emp-arm-retract", 0.35) end,  -- it lifts off
+    fire = function()                                              -- a laser ram's shot crackles
+      return {variations = sound_variations(emp .. "emp-electric", 5, 0.45 * volume), audible_distance_modifier = 0.4}
+    end,
+  }
+  local accents = {}
+  for _, e in ipairs(timeline.events) do
+    accents[#accents + 1] = {sound = by_event[e.event](), frame = e.frame}
   end
-  for _, v in pairs(t) do
-    ARC.rescale_sprites(v, k)
-  end
+  return
+  {
+    sound = main,
+    fade_in_ticks = 4,
+    fade_out_ticks = 20,
+    sound_accents = accents,
+    max_sounds_per_prototype = 3,
+  }
 end
 
 -- Put a gun's muzzle flash, or its projectile's launch point, on the barrel drawn on a spider-vehicle
@@ -71,8 +87,14 @@ data:extend(
     group = "combat",
     order = "z[arc-bots]",
   },
+  -- light bots (the Skimmer wing, the resupply crate): the bot assembler and the bot foundry
   {
     type = "recipe-category",
     name = "arc-bot-assembly",
+  },
+  -- heavy bots (the Salvo, the Warden): the bot foundry only
+  {
+    type = "recipe-category",
+    name = "arc-heavy-bot-assembly",
   },
 })

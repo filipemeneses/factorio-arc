@@ -1,16 +1,28 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.1
 Date: 2026-12-19
+  Features:
+    - Bot assembler: a new 3x3 machine for space platforms that builds Skimmer wings and resupply crates. The first technology unlocks it.
   Graphics:
+    - The buildings have their own art, in the manner of Space Age's platform buildings, and are sunk into the platform: each one works in a shaft cut through the floor, ringed by low ivory castings, copper hoses and broken deck plates.
+    - Bot foundry: in the shaft a half-built walker turns on a cradle while two robots on ledges weld it with short laser torches and a laser ram on the gantry above fires down on it, in turns, each weld throwing sparks and glowing white, then orange as it cools. Fans turn at the front and a belt carries parts from the hopper at the back. Everything stops when the foundry does.
+    - Bot assembler: a drone on a turntable in a shallower bay, welded by one robot.
+    - Drop bay: a launch tube with a drop pod standing in it, between two blast doors.
+    - Command uplink: a dish on a mast that rises out of a well. It turns while it has power.
     - The Salvo has its own art: a flat, dark arrow-shaped drone on four jet pods held out at the corners, with a pale dome in the player colour, a headlight in its nose and its rocket launchers hanging underneath. It hovers low, its shadow on the ground below.
     - The Salvo's four jets breathe out faint vapor that drifts, rises and fades, leaving a thin trail behind it as it flies.
     - The Salvo leans into its flight: nose down as it flies ahead, nose up as it backs away or pulls up to stop, level when it hovers.
-    - The Warden has its own art: a heavy faceted shell with a big disc on top, carried low on four short, splayed legs with black ball knees. A raised spine runs back from the disc, and a chevron brow points down over a small face with one sensor light. The shell's side lobes take the player colour.
+    - The Warden has its own art: a heavy faceted shell with a big disc on top, carried low on four short, splayed legs with black ball knees. A raised spine runs back from the disc, and a chevron brow points down over a small face with one sensor light. The shell's side lobes take the player colour, with bolted straps, a hatch and ribs over them.
+    - The Skimmer has a darker finish that matches the other bots, with panel seams and hoses.
+  Sounds:
+    - The Bot foundry and Bot assembler sound like their robots: servos whir as an arm sets off and lifts away, it clunks to a stop, and the torch sizzles while it welds, in step with the animation; the foundry's laser ram crackles when it fires.
   Changes:
+    - Only the Bot foundry builds the heavy bots (Salvo and Warden, and their rebuilds); it can still build the light ones. Missile drones now unlocks it, with the Salvo. Saves that have the first technology get the Bot assembler.
     - The Warden walks on four legs instead of six, stepping in diagonal pairs. Its gun now fires from the emitter low on its face.
     - The Salvo has momentum: it speeds up over about a second and a half and slows down before it stops, instead of starting and stopping dead. On a patrol loop it slows at each corner.
     - Rogue Salvos attack in waves. One ranges first: it turns its nose on its target, shows the aim line and fires 1 or 2 rockets from afar. Then it pushes in, flying at the target with the aim line on it and firing 4 rockets on the way, and pulls back to its distance. When hit, it backs away from the attacker still facing it, waits a few seconds and starts again.
   Bugfixes:
+    - Skimmers show their force's colour: rogue ones no longer look like yours.
     - Gun flashes and rockets now start at the guns and rocket pods drawn on the bots, in every facing, instead of high above them.
     - Rogue bots' aim lines now start at their guns instead of a bot's height above them.
 ---------------------------------------------------------------------------------------------------

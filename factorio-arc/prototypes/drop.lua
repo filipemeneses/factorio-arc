@@ -1,17 +1,25 @@
 -- Orbital drop (milestone 2): the drop bay, the command uplink, the drop designator and its
--- shortcut. Placeholder art drawn from vanilla prototypes at load time.
+-- shortcut. The bay's and the uplink's art is from art/bay and art/uplink: like the Bot foundry, they
+-- are sunk into the platform's floor.
 
 local util = require("util")
 
-local bay_tint = {r = 0.75, g = 0.8, b = 0.9}
-local uplink_tint = {r = 0.7, g = 0.85, b = 1}
+-- One layer of a building's sheets (graphics/entity/NAME/NAME-LAYER), at the kit's scale.
+local function layer(name, file, extra)
+  extra.priority = "high"
+  extra.scale = 0.5
+  return util.sprite_load("__factorio-arc__/graphics/entity/" .. name .. "/" .. name .. "-" .. file, extra)
+end
+local function icons(name)
+  return {{icon = "__factorio-arc__/graphics/entity/" .. name .. "/" .. name .. "-icon.png", icon_size = 64}}
+end
 
 -- Drop bay: a 3x3 platform-only store for bot items. Pods launch from the platform hub (cargo
 -- pods need a vanilla hatch); the bay is where the script takes the bot item from.
 local bay = util.table.deepcopy(data.raw["container"]["steel-chest"])
 bay.name = "arc-drop-bay"
 bay.icon = nil
-bay.icons = {{icon = "__base__/graphics/icons/steel-chest.png", tint = bay_tint}}
+bay.icons = icons("arc-drop-bay")
 bay.minable = {mining_time = 0.5, result = "arc-drop-bay"}
 bay.max_health = 600
 bay.collision_box = {{-1.35, -1.35}, {1.35, 1.35}}
@@ -22,10 +30,21 @@ bay.fast_replaceable_group = nil
 bay.next_upgrade = nil
 bay.circuit_connector = nil
 bay.circuit_wire_max_distance = nil
-ARC.rescale_sprites(bay.picture, 3)
-for _, layer in pairs(bay.picture.layers or {bay.picture}) do
-  if not layer.draw_as_shadow then layer.tint = bay_tint end
-end
+bay.corpse = "assembling-machine-3-remnants"     -- the chest's own wreck is one tile wide
+bay.drawing_box_vertical_extension = 0.5
+-- a launch tube through the deck with a drop pod in it, between two blast doors. A container draws one
+-- still picture. The broken deck plates that close the seam lie on the floor layer.
+bay.integration_patch = layer("arc-drop-bay", "patch", {})
+bay.integration_patch_render_layer = "floor"
+bay.picture =
+{
+  layers =
+  {
+    layer("arc-drop-bay", "base", {}),
+    layer("arc-drop-bay", "shadow", {draw_as_shadow = true}),
+    layer("arc-drop-bay", "glow", {draw_as_glow = true, blend_mode = "additive"}),
+  },
+}
 
 -- Command uplink: a 2x2 platform-only building that draws 300 kW. Each powered uplink allows
 -- 3 Skimmers, 1 Salvo and 1 Warden in play for its force.
@@ -33,7 +52,7 @@ local uplink =
 {
   type = "electric-energy-interface",
   name = "arc-command-uplink",
-  icons = {{icon = "__base__/graphics/icons/accumulator.png", tint = uplink_tint}},
+  icons = icons("arc-command-uplink"),
   flags = {"placeable-neutral", "player-creation"},
   minable = {mining_time = 0.5, result = "arc-command-uplink"},
   max_health = 300,
@@ -51,7 +70,20 @@ local uplink =
     input_flow_limit = "600kW",
   },
   energy_usage = "300kW",
-  picture = accumulator_picture(uplink_tint),
+  -- a dish on a mast that rises out of a well in the deck, and turns while it has power
+  integration_patch = layer("arc-command-uplink", "patch", {}),
+  integration_patch_render_layer = "floor",
+  drawing_box_vertical_extension = 0.8,
+  animation =
+  {
+    layers =
+    {
+      layer("arc-command-uplink", "base", {repeat_count = 64, animation_speed = 0.15}),
+      layer("arc-command-uplink", "shadow", {repeat_count = 64, animation_speed = 0.15, draw_as_shadow = true}),
+      layer("arc-command-uplink", "spin", {frame_count = 64, animation_speed = 0.15}),
+      layer("arc-command-uplink", "glow", {repeat_count = 64, animation_speed = 0.15, draw_as_glow = true, blend_mode = "additive"}),
+    },
+  },
 }
 
 -- Drop designator: drag it over a charted spot in the remote view of the planet below.
