@@ -1,26 +1,42 @@
+![Orbital Bot Foundry](https://raw.githubusercontent.com/filipemeneses/factorio-arc/main/art/logo/logo.png)
+
 # Orbital Bot Foundry
 
-Build combat bots on a space platform, drop them onto the planet below and command them from orbit. Then watch the sky: rogue bots of the same kinds land near you, hunt you down and warn you before every volley.
+**Build combat bots in orbit. Drop them on the planet below. Command them from your ship.**
+
+Your space platform gets a new job: a factory for three combat bots, and the drop bay that sends them down. But you are not the only one with a foundry. Rogue bots of the same kinds land near you, hunt you down and warn you before every volley.
 
 Requires **Space Age**.
 
 ## Your bots
 
-| Bot | What it is |
+| Bot | What it does |
 | --- | --- |
-| Skimmer | Light flying drone, dropped as a wing of 3. Rapid-fire gun with endless bullets. Fragile. |
-| Salvo | Heavy flying drone with 4 rocket launchers that fire in turn. Shrugs off bullets. When destroyed it falls and explodes on whatever is below. |
-| Warden | Slow four-legged walker with a heavy armoured shell and a rapid-fire gun. |
+| **Skimmer** | Light flying drone, dropped as a wing of 3. Rapid-fire gun with endless bullets. Fragile. |
+| **Salvo** | Heavy flying drone with 4 rocket launchers that fire in turn. Shrugs off bullets. When destroyed it falls and explodes on whatever is below. |
+| **Warden** | Slow four-legged walker under a heavy armoured shell. Holds ground with a rapid-fire gun. |
 
-All three are remote-controlled only: use the spidertron remote, from the ground or from your platform's remote view of the planet. Idle bots patrol where they landed or were last sent. Remote-click a friendly bot to have Skimmers escort it.
+They fire on their own, and you move them with the spidertron remote, from the ground or from your platform's remote view of the planet. Idle bots patrol where they landed or were last sent. Remote-click a friendly bot to have Skimmers escort it.
 
-## From orbit
+## Your first drop
 
-- **Bot foundry** (platform only) assembles bots and resupply crates.
-- **Drop bay** (platform only) holds them for a drop.
-- **Command uplink** (platform only): each powered uplink allows 3 Skimmers, 1 Salvo and 1 Warden in play.
-- **Drop designator** (shortcut bar): with the platform parked over a planet, open its remote view, pick what to drop in the panel, and drag over a charted spot. A cargo pod lands it there about 18 seconds later.
-- **Drop rules:** flyers need enough air for their weight, so Salvos can't drop on Aquilo. The Warden walks and needs only gravity.
+1. Research **Orbital bot foundry**, then place a **bot assembler**, a **drop bay** and a powered **command uplink** on a space platform.
+2. Build a Skimmer wing in the assembler and put it in the drop bay.
+3. Park the platform over a planet and open the planet's remote view.
+4. Take the **drop designator** from the shortcut bar, pick what to drop in the panel, and drag over a charted spot. A cargo pod lands there about 18 seconds later.
+
+## Platform buildings
+
+They are set into the ship's floor: look down past the edge of the shaft to see the robots at work.
+
+| Building | What it does |
+| --- | --- |
+| **Bot assembler** (3x3) | Builds Skimmer wings and resupply crates. |
+| **Bot foundry** (4x4) | Builds every bot, and is the only one that builds the Salvo and the Warden. |
+| **Drop bay** (3x3) | Holds bots and crates for a drop. |
+| **Command uplink** (2x2) | While powered, each one allows 3 Skimmers, 1 Salvo and 1 Warden in play. |
+
+Flyers need enough air for their weight, so Salvos can't drop on Aquilo. The Warden walks and needs only gravity.
 
 ## Salvage and resupply
 
@@ -48,14 +64,13 @@ Rogue Skimmers, Salvos and Wardens, in red, land near players on planets:
 
 ## Unlocks
 
-| Technology | Unlocks |
-| --- | --- |
-| Orbital bot foundry | The three buildings, the drop designator and the Skimmer wing |
-| Missile drones | The Salvo and the resupply crate |
-| Heavy walkers | The Warden (needs metallurgic science) |
+| Technology | Unlocks | Needs, besides the earlier science |
+| --- | --- | --- |
+| Orbital bot foundry | Bot assembler, drop bay, command uplink, Skimmer wing | Space science |
+| Missile drones | Bot foundry, Salvo, resupply crate | Utility science |
+| Heavy walkers | Warden | Metallurgic science |
 
 ## Known limits
 
-- All buildings and bots have their own art. The buildings are sunk into the platform floor.
 - Not tested in multiplayer.
-- Debug commands for admins: `/arc-spawn`, `/arc-rogue`, `/arc-rogue-arrival`, `/arc-orbit-test` and `/arc-status`.
+- Debug commands for admins: `/arc-spawn`, `/arc-rogue`, `/arc-rogue-arrival` and `/arc-orbit-test`. `/arc-status` lists your bots and works for everyone.
